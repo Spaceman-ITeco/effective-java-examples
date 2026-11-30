@@ -9,7 +9,7 @@ public class MakeSet {
 		// Translate the class name into a Class object
 		Class<?> cl = null;
 		try {
-			cl = Class.forName(args[0]);
+			cl = Class.forName("org.effectivejava.examples.chapter07.item41.SetList");
 		} catch (ClassNotFoundException e) {
 			System.err.println("Class not found.");
 			System.exit(1);

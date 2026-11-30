@@ -1,0 +1,53 @@
+package org.effectivejava.examples.chapter09.item65new;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
+import java.util.Set;
+
+public class ReflectiveInstantiation<T extends Set<String>>{
+    // Reflective instantiation with interface access
+    public static void main(String[] args) {
+// Translate the class name into a Class object
+        Class<? extends Set<String>> cl = null;
+        try {
+            cl = (Class<? extends Set<String>>) // Unchecked cast!
+                    Class.forName("org.effectivejava.examples.chapter09.item65new.ImplementsSet");
+        } catch (ClassNotFoundException e) {
+            fatalError("Class not found.");
+        }
+// Get the constructor
+        Constructor<? extends Set<String>> cons = null;
+        try {
+            cons = cl.getDeclaredConstructor();
+        } catch (NoSuchMethodException e) {
+            fatalError("No parameterless constructor");
+        }
+// Instantiate the set
+        Set<String> s = null;
+        try {
+            s = cons.newInstance();
+        } catch (IllegalAccessException e) {
+            fatalError("Constructor not accessible");
+        } catch (InstantiationException e) {
+            fatalError("Class not instantiable.");
+        } catch (InvocationTargetException e) {
+            fatalError("Constructor threw " + e.getCause());
+        } catch (ClassCastException e) {
+            fatalError("Class doesn't implement Set");
+        }
+// Exercise the set
+        assert s != null;
+     try {
+         s.addAll(Arrays.asList(args).subList(1, args.length));
+     } catch (IllegalArgumentException iae) {
+        iae.printStackTrace();
+     }
+        System.out.println(s);
+    }
+    private static void fatalError(String msg) {
+        System.err.println(msg);
+        System.exit(1);
+    }
+
+}

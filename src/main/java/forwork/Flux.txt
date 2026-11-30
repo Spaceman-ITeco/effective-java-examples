@@ -1,0 +1,3047 @@
+hello hello ah right back at the cinema I'm going to play you a horror
+0:15
+movie today and no not I shouldn't say that I'm we're going to dive into one of the most dangerous and complex um
+0:23
+programming paradigms accessible to human mankind
+0:28
+um web flx and reactive programming my name is Victor uh I'm a
+0:35
+Java Champion coding for almost two decades and over the last 10 years I've been doing workshops and consultancy in
+0:41
+very different confer um companies throughout Europe uh my main area of
+0:46
+interest is Clin Cod architecture unit testing but I also do Frameworks of course Spring hibernate reactive and web
+0:53
+flux performance and secure coding if you want to check out my website you can find out more so you have to understand
+0:58
+folks what I do day to-day day every day of the week uh for example from now
+1:03
+until 20 20 December I do workshops with different companies in different different with developers from different
+1:10
+companies every day and basically every week I am in two or three companies remote online and I get to see a lot of
+1:17
+pain and a lot of issues and why did why I started saying that reactive programming is the most dangerous part
+1:24
+because during during two workshops at uh some customers of mine I found bugs in production during the
+1:30
+workshop I was uh telling them about some pit fors I'm going to tell you about the to you also and they at some
+1:37
+point panicked they looked to production and they had the issue in production without without noticing it I'm going to
+1:44
+tell you more I have a community um which became the largest developer communities in the world on software
+1:50
+crafting that roughly means clink architecture and unit testing so we meet every month after hours and we get
+1:57
+together on Zoom online and then live streamed on YouTube to talks about different things for example in November I scheduled a presentation about
+2:04
+microservice Saga maintaining consistency you can join us completely free uh it's 1 hour in English after
+2:10
+work 5:00 p.m. local time all right two kids one cat and a
+2:16
+garden boom you should print this put it the top of uh I want to start with a
+2:22
+question first who of you um is working currently with reactive programming web
+2:28
+flag or reactor all right now who of you knows this
+2:33
+picture o I would have expected the same people a like one quarter of you this is
+2:41
+probably the most important picture in uh in reactive programming let me throw you right
+2:47
+in so without other without other introduction we're going to say
+2:52
+here in this game we're going to talk about a subscriber a subscriber is like you
+2:58
+having a subscription to your to your mobile phone like but like wanting data
+3:04
+this guy wants data the subscriber wants data the publisher has the data okay the
+3:10
+subscriber will connect will subscribe to the publisher right and the publisher gives back the subscriber a subscription
+3:17
+this subscription over here will be used by the subscriber later to pull to pull data to tell the publisher give me more
+3:25
+give me more give me five give me three give me give me seven give me everything you have on
+3:30
+bounded right and when the publisher would receive that order basically the
+3:35
+publisher is going to emit that amount of of of elements as requested so imagine now already asking Cassandra
+3:43
+which is one of the most powerful databases in terms of scalability in the world telling Cassandra give me
+3:50
+everything can you imagine a cluster of 20 machines pushing you data at the same time do you see your production going
+3:56
+down they're going to shut you down basically so uh if if you ask if you can't keep up with the freight of which
+4:04
+the publisher pushes you data you have the control to tell it to slow down
+4:09
+which is called back pressure by requesting a low less elements at a time like requesting 100 100 100 so there is
+4:17
+this game of I want data you have the data okay give me at a rate that I can
+4:22
+control the subscriber good now every time you ask for data the publisher will push you data but as well it can push
+4:29
+you an ER saying you know what I don't have the data or something went wrong or simply I'm done so there will be three
+4:36
+three types of signals going from the publisher who has the data to the subscriber here is your element here's
+4:44
+completion and here's an error okay we're going to come back to this picture
+4:49
+several times now reactive programming is programming with as synchronous data
+4:55
+streams so whenever you have streams of elements arriving to your application at a rate you can't
+5:01
+control that's a goal for reactive programming that's that's the scope of reactive programming okay so the
+5:08
+publisher is the one owning the data who who who pushes the data the subscriber
+5:14
+is the guy listening to the data okay and the subscription is the means through which the uh subscriber can
+5:20
+retrieve data from the publisher okay okay and I told you also already about
+5:27
+the request about flow control how does subscriber is able to pull more or less information from the publisher we won't
+5:33
+talk much about about back pressure today at least with one little exception but back pressure is something very
+5:39
+important for reactive system buil over reactor and web flux good now besides the publisher and the
+5:47
+subscriber we have the concept of an operator the operator is um we will put
+5:54
+like dot map or dot filter or dot flat map that is an operator you know it from streams from java H streams this
+6:01
+operator what's very important to realize is that is both a subscriber to the Upstream publisher and it's also
+6:08
+publishing data Downstream to whoever follows that operator it's very important that you should analyze every
+6:15
+operator in this term every operator in a reactive chain is both pulling data
+6:21
+from above and pushing data downwards to the to its own subscribers okay so it's
+6:27
+both at the same time publisher and subscriber so for example to put a snapshot of some real code we're going to see if you have
+6:33
+a flat map operator there that's going to subscribe to the buffer operator above right basically asking data from
+6:40
+above okay receiving elements from above and then it's going to push down data to the map that follows it okay that's a
+6:48
+very important um uh thing to use in our discussion
+6:53
+later project reactor project reactor is for beckon where Eric Java is for Android does it make any sense for you
+7:00
+no there are there are different reactive Frameworks two three if you
+7:06
+include vertex so we have what Project Director for backend supported of course by Spring right we have Java which due
+7:15
+to some politics misunderstanding got broken apart and now we have verx Java on the Android and
+7:21
+we have reactor on the backend all right ah too much text now um at every stage
+7:28
+um everywhere where we're going to look today you're going to see two concepts everywhere flux and mono I'm talking now
+7:35
+to those of you that never had contact with reactive programming the others of you that are playing with this you have
+7:41
+tattooed on your back mono and flux yeah like you are you have a with with a heart right it flux forever right nice
+7:49
+and I'm going to tell you something that will will make little sense right now in the beginning if you are only using
+7:55
+monos in your code you you you just you got into the wrong room you should go to
+8:01
+the next room but let me explain next in the next room because this want appear on video is Vena telling you about
+8:07
+virtual threads other another ways to do non-blocking work if you are only manipulating mono right now it doesn't
+8:12
+make any sense yet then you don't need reactive programming if you only manipulate mono it's B maybe too much to
+8:19
+say but you'll get the point eventually at every stage we will be talking about
+8:24
+the flock and a mono now when you have this stream of asynchronous events that's a flux in reactor okay
+8:33
+flux is a reactor concept now this thing over here will emit you elements these
+8:38
+these bubbles are there are elements data elements for example bringing orders the first order the second order
+8:45
+and this and so on this black line over here is the completion the way to tell the subscriber that you're done you
+8:52
+don't have any other Row in your table for example okay now you can construct a flux manually like that but that's not
+8:59
+really important we're not going to play with silicon we're going to play we're going to migrate a real application written in blocking style to web flux
+9:06
+and we see how things evolve a flux can also emit a single element for example you expected many but there is only one
+9:14
+result matching your query for example right a flux can give you nothing give me all the orders non F okay empty a
+9:22
+flux can also be
+9:28
+infinite what the heck is an infinite stream it's like you're listening to a Kafka topic or a rabbit queue that will
+9:34
+never end right or you're listening to um to to events coming from the browser
+9:41
+that the user I don't know what he did in there uh hovered the mouse over over
+9:46
+some button to check out you know that Amazon if it sees you hovering your your mouse over the the over the over the add
+9:53
+to cart button that's an event on Kafka if you just hover the mouse you hover the mouse and they know it Victor is
+9:59
+hesitating what can we do what can we do to propose him that product how can we convince him right these are events that
+10:07
+you can listen to with your application that that will never end right error you
+10:12
+might have flx ending an error hey query failed the query is incorrect or I don't know there is no more or something
+10:19
+crashed error of course now reactor has a specialized kind of publisher which is
+10:26
+called a mono now a mono can only Adit zero or one elements okay it can can
+10:32
+never emit more than one so we can have an element you can have no element or an
+10:37
+error okay again something critical for reactor is that you cannot pass a
+10:42
+null as a signal it's null it has reactor has
+10:47
+allergy to null it can never emit a null as a value herey there's a null never it
+10:52
+can never work right so we will instead instead of emitting a null you're going to emit you're going to you're going to
+11:00
+have an empty mono so you can't possibly put null in here as a consequence you're going to not put any element you're
+11:06
+going to just going to say completed but that will give you an empty mono and you will see today operators that have weird
+11:12
+behavior when you pass it an empty mono you're going to see and also another practice um
+11:20
+personally personally before playing with completable future and reactive programming I never heard about the void class it's a class it's a big V okay the
+11:29
+a mono void really means you're not going to give anything back so a monov void can never emit any any value so
+11:35
+it's a good practice that if a function does something for you and doesn't return you any result it's good to make
+11:40
+the function to declare the function to return monov void to shout out it's clink Cod right to shout out I'm not
+11:46
+giving you anything monov void all right oh and marble diagrams marble diagrams
+11:52
+you're going to have again pictures all over the office with marble diagrams
+11:58
+trying to at Le this is this is a a simplified marble diagram um let's
+12:05
+understand what goes on in here first of all up on on here you can see a flux you see a line with the time flowing to the
+12:11
+right and you see the completion signal and elements elements all right it's very impoc critical to understand marble
+12:16
+diagrams it's the only way to survive in reactive programming then down below you have another flux but here are squares
+12:24
+not circles isn't that cute HH
+12:29
+is that cute what does that mean it means the element type changed all right
+12:34
+now how did they change for every element in the original flux I played a Lambda finding stuff in a database it's
+12:41
+quite common to enrich data like this and then for every Circle coming in now this baby over here from here to here is
+12:49
+the operator we're looking at for every element coming in there is a new what is
+12:54
+this let me let me highlight this this baby over here this baby over here is a mono because it emits a single element
+13:01
+you see just the square here not no other element so that's a mono mono mono make sense a mono emit a single element
+13:07
+and a completion so what does this really wants to say the diagram it means that when the circle comes in suppose
+13:13
+that's an ID for that ID you're going to fetch something from the database so this is what what happens and then
+13:20
+you're going to wait for the database to reply with the square and you're going to push the square further to your
+13:25
+output flux so you have an input flux at the top on top of you you have an output flux bit below you time flows to the
+13:32
+right right and for every element coming in you're going to subscribe to some mono to fire a network request and bring
+13:39
+some data when that comes in you're going to Output that data falling through you to your subscribers
+13:44
+Downstream all good no if you want to leave right now I'm not I'm not
+13:50
+offended okay good let's see what what goes on three rules we have to keep in mind for the entry point where there
+13:56
+will be a huge summary of 15 rules at the end but this this three you have to have already in the back there um
+14:04
+nothing happens until you subscribe if you have a mon flux to call some Network
+14:09
+to do something out there nothing will ever fire until you subscribe if you don't subscribe period nothing
+14:16
+runs now however despite the fact that you'll be tempted to call subscribe on a mono and flux you don't do that we are
+14:23
+not allowed to do that I'm going to explain more details as we as we progress so don't subscribe or block
+14:28
+instead you need to return that publisher out until you give it to Spring right you pull the at least if
+14:35
+you are in a r controller method and with that I think we can go to code okay I wanted to sit down this time
+14:43
+although I don't really like sitting down because it's um not easy what I'm going to do so let me introduce you to
+14:49
+the to the um idea over here the git location and the slides are already
+14:55
+posted on social media Twitter to be precise uh we have web and flux two two projects two m m modules in the same Big
+15:02
+Spring boot 3 Java 21 project over there is it 21 yes uh which one of them is
+15:09
+implementing in a blocking style and you can you can inspect you know what's very fun for you later and I I I I designed
+15:15
+this in such a way that I have a test running to Target both the web the classic one and the flux application so
+15:21
+I would invite you play this with your team with your fellow colleagues back home try to reproduce exactly what I'm
+15:27
+doing right now so I'm now pushed on this branch and I have a test that I want to make green uh every step of it
+15:35
+now what you probably want to study later is the contents of the pums to see
+15:40
+how for example a um a data starter changed into a data
+15:46
+reactive starter okay you can see what it CH what changed from one place to another but without further losing time
+15:52
+let's jump in all right uh mind also that I have a Docker composing behind
+15:57
+running some Serv services in here like a pogress a a rabbit and a wire mock just like the ingredients right a
+16:05
+bit of salt a bit of Flor right I'm going to connect to all of these today
+16:11
+now I have some flows that are already written in an imperative style my goal today if if it's not too bold is to
+16:16
+migrate these flows one by one into reactive style okay that's and let's start with use case one get all authors
+16:24
+without losing any time I'm going to copy this from here I'm going to paste it into the into a similar folder into
+16:29
+the reactive world and and I'm going to see what breaks basically it breaks that I don't have an author rep who the heck
+16:35
+is the author rep let's go there that's a Mongol repository along with a document very fun let's take them over
+16:42
+here you know what the scariest thing I ever saw during a workshop someone in front of us
+16:48
+did right click copy using their mouth we are blocked
+16:56
+what is he doing he wants to to to what it's a kind of a it's a new religion
+17:01
+that we copy with click control without click to to suffer more I'm going to copy author repo and author repo here
+17:07
+the this do to the folder now the document remains unchanged although um I have a single
+17:16
+problem here I have two tables two two two collections in in order to to to make sure that the two applications
+17:23
+don't collide with each other I'm going to I'm going to destroy I'm going to destroy I'm going to put point this document to another
+17:31
+let's say auor auor 2 I'm going to change the do the collection not to
+17:36
+point to the same one okay and AO repo I'm now in the reactive world what's the rule here every time you hit Network
+17:43
+right you need to uh do that in a reactive style so I'm going to move to a reactive repository all right
+17:50
+let's see what breaks now in my code all right yes now uh question find all in a
+17:57
+reactive Repository what would it return me flux because there are many exactly
+18:03
+so no more least for you so that's a flux let me show you
+18:08
+that ah come on I'm trying to put a key there come
+18:14
+on what was that there thank you flux of water thank you and then the flux of
+18:19
+water has to be mapped what would we do here and I I like I would go ahead and ask you what would I return at the end
+18:25
+in a in in a in in a controller end point that is supposed to give me a collection of
+18:31
+something it's not yeah a flux again I'm going to return a flux because I'm going
+18:37
+to push my elements as they arrive from I'm going to push them as fast as I can over the network to my client good
+18:45
+so that's that's the rule already every time in a method somewhere you hit Network you need to return flux or mono
+18:52
+period now every time you do Network you need to return flu mono find all map now
+18:57
+in the map map in a reactive chain you are this baby over here is not supposed
+19:03
+to return to to block in any way in the map
+19:08
+method you have this new and if you do map actually we can continue and look at
+19:15
+fetch email look at fetch email fetch email retrieves the email of a given
+19:21
+author from remote that's a network call I already know that this will be here a
+19:26
+mono of a string but let's not see that yet let's see just that the rest template is no longer available in a web
+19:32
+Plus application so I'm going to inject myself a web client okay so inste of rest templ I'm
+19:38
+going to say web client get and then UI okay retrieve body to Mono done what
+19:46
+this gives me back is a mono of a string is a a sort of a compatiable future if you want right or a yeah or a promise if
+19:53
+you want and this over here I need to return out like this I knew it was
+19:59
+coming mono of a string good now what do I do with the mono of a string
+20:04
+here um I should have warned that we're going to see extreme functional programming today we're going to see Lambda is lambas in lambas in Chains of
+20:13
+over here this little block I've selected it returns a mono of a string I need to pass a string to the get AO
+20:19
+response object so what would I do here one the first thing that comes to my mind is
+20:24
+block but if I say block that's going to block
+20:30
+one of the reactor threads and that's not allowed you are blocking in a place that you should not be blocking as a
+20:36
+matter of fact reactor is kind enough I think let me just it says um I don't
+20:42
+have wait wait I have another problem the fine do over here did not return the flux over here did not return any
+20:51
+element why did it return no no element well at the beginning of the application and the startup in a post construct I do
+20:58
+auto repo save to insert some data but intellig is kind enough to highlight
+21:04
+that this save is never used as a publisher what the heck does that mean and only then you realize that the save
+21:11
+in the reactive repository returns you a mono what's the rule nothing happens
+21:17
+until you subscribe I did save I never subscribed to this mon this is a mono right look a mono I never subscribed to
+21:25
+this as a consequence in my database in the table author to there is actually there is no table author to nothing got
+21:31
+inserted at my application startup so here I need to do something for this to fire up now in generally I told you on
+21:39
+the slide that it's not recommended to do block but there are some exceptions one one such exception is when you start
+21:46
+up your application it's perfectly reasonable to block and delay the startup of the application until
+21:51
+succeed in inserting the document in the database right now the application restarts in the background when you
+21:57
+refresh you will going to see author to right so just because I did do block over here this is one place legal at
+22:05
+startup I'm going to put can I put here all the all the moments when you're legal in a blocking mq listener and in a
+22:14
+scheduled in such cases you are allowed to do block other CA other places avoid it but here let's see let's see let's
+22:22
+continue the block over here what would it do right now the flux from the find
+22:28
+emits me a value emits me an element right that author I've inserted over
+22:33
+here and the first test passes but that over here is not a good practice what
+22:41
+can happen in a dark world you could imagine the FY mail having a glitch
+22:47
+having a I don't know downtime being depressed having a slow response time if
+22:53
+it respond you very slow every such call for fetch mail block is going to block
+22:59
+one of the threads in in reactor and reactor has aite number of threads
+23:04
+ending up with you with maybe even paralyzing your application it's called thread pool starvation issue is what
+23:11
+virtual threads are getting us rid of in Java 21 here however I'm not allowed to block the rule is every publisher you
+23:19
+have you need to give it to someone to return it and to chain it until you return the whole chain to Spring to have
+23:26
+to see better the picture let me extract this in as a method to dto getting the author document as as an
+23:33
+argument and then converting to a get aor respon but this baby over here this is a mono whenever you have a mono of
+23:40
+something or an optional of something what we usually do is start with that and do
+23:45
+map whenever that email is going to come to me then do this and instead of that
+23:55
+email it's just like I would I would um I would hook a call back to an
+24:01
+asynchronous Network call this is how it feels and I'm going to return this so
+24:06
+starting from the fet email when the email comes back I'm going to create the author's response enriching basically
+24:13
+the author with the email retrieved from remote and of course this method returns now a mono of course it does because it
+24:18
+hits Network I knew that already Alt Enter make it return a mono nowadays now
+24:24
+we what we have what we have here if we inspect the types we will see something very beautiful I'm not sure if you if um
+24:33
+if you ever gave someone present in which there was another
+24:39
+present optional of optional streams of streams right Flux Of flux is just like
+24:46
+Christmas it's beginning to look a lot like Christmas and when it's Christmas
+24:51
+you want to unwrap the extra packages and that's the f word flat map all right
+24:56
+you flat map in get rid of one of the of the extra wrappings in there done and that should work uh I just forgot to
+25:03
+return and save I have def tools which restarts the application every time I save the the file build the project
+25:10
+basically so right now it's the same thing it's still green but it's more reactive in the sense that I'm not
+25:15
+broking any thread okay so this is use case one use case one all right let's
+25:21
+see use case two this this was warm up folks okay let's see use case two get
+25:27
+all posts let's see it's a post repository who are you
+25:34
+post repository hibernate at this point point many
+25:41
+people panic hibernate because hynet doesn't support reactive programming the way
+25:48
+it's designed is not tolerating reactive programming so I'm going to give up hibernate what do you say look I'm going
+25:56
+to paste here in SQL and I'm going to use a very lightweight omm which is built inside the spring that no one knew
+26:02
+about r2dbc repository r2dbc comes from reactive database connector just like
+26:09
+gdbc which was blocking this was nonblocking okay so you can talk to an SQL database in a in a non-blocking way
+26:16
+quick parenthesis I'm not really sure that your reactive system wants to talk to an SQL
+26:22
+system the kind of applications we bu we build with reactive systems with reactive architectures are are very fast
+26:28
+and taking a lot of load a poor POS over there flooded with 1,000 parallel connection not sure it's the best choice
+26:35
+but to migrate the project as promised I'm going to go there and I'm going to change from post entity with with with
+26:41
+uh with GPA I'm going to change it to use the thing from Spring which is table
+26:46
+and ID who knew who knew that spring data has an annotation ID okay uh
+26:52
+doesn't do any lazy loading any auto flashing any no no no no it's just reading and writing from the database
+26:59
+nothing fancy here find all in a reactive SQL it's going to give me again
+27:04
+you told me a flux okay that's a flux of post for every single post I want to get
+27:10
+post response new and then to list and then at the end when I want to
+27:15
+return out that will be a of course flux okay flux so flux in flux out just
+27:23
+converting in memory it's okay to use map here because it's an in memory transformation not doing any Network call cool and that would should uh
+27:30
+should uh make another test pass woohoo just the two one was the first
+27:36
+ones were were that easy the rest will be a bit more complicated let's see use
+27:42
+and I probably commit use case two I'm still alive good use case three get post
+27:48
+details this one brings in comment repo comment repo is the other hibernate
+27:53
+entity I used to have folks just for the sake of completeness you can still use hibernate in reactive systems reactive
+28:00
+in web flx but you need to wrap it in a bounded elastic scheduler to be able to
+28:05
+make sure you don't block critical threads inside the reactor all right so
+28:11
+here comment rapper will do the same change R2 DBC and if I find by post ID
+28:17
+I'm not going to give a list but a flux right good now the comment itself again
+28:24
+like I did previously I'm going to switch from using GPA to this simple spring thingy good done
+28:33
+am I am I already done done safe okay good and the post details here let's see what what happens inside the flow so we
+28:40
+have a post tro and a common tro both are reactive SQL repositories I'm going to collapse this doesn't help and
+28:46
+this find by ID what do you think find by ID gives me back from a reactive
+28:53
+repository mono is a single response right of course right notice that we are losing something you're going to see
+29:00
+later we are losing the exception so this however is a mono post
+29:07
+mono all right and now we will start weaving together these monos you you'll
+29:12
+see comment reper find by post ID by the post ID gives me again because it's by
+29:17
+ID a mono I'm sorry it's a flux it's find by post give me all the comments for the parent posts good transforming
+29:25
+each of these into a flux of comment response good now uh at the end of the
+29:31
+flow here in the in the actual response I have to have a list of these comments right now I have in here a flux of the
+29:40
+of the comment comment response you see there's a problem I have a list comments
+29:46
+coming in one by one at the rate that my pogress pushes them to me and here we
+29:51
+have a comment response list of comment all of them so I don't I'm not not fun
+29:57
+with flux here I need to do a collect list to come to come into a mono of a
+30:04
+list what does and here's your first Marble Marble diagram for today not the
+30:09
+last but the first come on here what does this mean from the flux
+30:15
+above elements coming in when the flux above completes the black line then they
+30:21
+collect list emits as a single unit as a single data element all the elements collected until then in a mono and then
+30:28
+finishes the mono because it's a single element you see so above is a flux below is a mono okay fun so then what do I do
+30:36
+well the first thing that comes to my mind that's a comment mono the first thing that comes to my mind is of course
+30:41
+because I'm an imperative developer block not okay so what do we do anyone
+30:49
+knows what what I'm going to do next is it obvious let's see you have two asynchronous promises two
+30:56
+asynchronous things that are coming in the future what do you do with
+31:02
+them zip mono zip I'm going to take the post mono I'm going to take the comments
+31:09
+mono and I'm going to pass a beautiful post
+31:14
+comment function here which is going to build me the response I need to the um
+31:20
+the result of all this mono zip is going to be a mono of this baby right I'm
+31:26
+going to transform this is this is hard for anyone new to asynchronous
+31:31
+programming with computable features or reactive programming the idea that something the two things in the future
+31:36
+are going to be joined together and then I'm I'm going to give access I'm going to have access to what those returned as
+31:42
+arguments so this Lambda that so I'm able to do more stuff with the data coming in and that as I told you it's a
+31:48
+it's a response mono which like let me just be geek here oh yeah uh and then
+31:56
+the response mon I'm going to return to Spring as promised every time you can return something to Spring a publish or
+32:02
+a mon flux do it spring when you return the mono he
+32:08
+going to do three things subscribe to it in a non-blocking fashion waiting for the result to send
+32:14
+to the client give you something very magic is going to is called reactor context that
+32:20
+contains the metadata of your requests uh imagine uh security context
+32:27
+you're going to see or uh Trace ID in apach SLU or or or um open Telemetry
+32:33
+right and also it's going to handle cancellation if the client browser closes the connection is going to cancel
+32:39
+your flow calling cancel up above right so that's why you want to return every time to Spring and all right and then
+32:46
+post mono you'll see in the next example that is a good practice not to Define
+32:51
+variables of type mono and flux and I'm going to do the same I'm going to inline all the VAR variables in a beautiful zip
+32:59
+of post rep of find by ID and find by post ID map comments collect list and
+33:07
+merging joining the two the two calculations with this okay maybe this
+33:12
+is too much for for this hour it's doing Siesta maybe this is [Music]
+33:18
+better excellent so save random
+33:24
+tests so it's not easy right but it's green that's important
+33:29
+use case two but yeah use case three I'm here in use case three we're good we are
+33:34
+green use case 4 failed the create post but use case 3 appeared to work okay
+33:39
+very good to go commit anything here El no done use case three proudly
+33:45
+done fun now now that we're warmed up let's head for the real
+33:52
+uh use case four create post this is the first complex one
+33:58
+let's see use case 4 please copy from here right click
+34:04
+paste I'm kidding I'm kidding use case okay good and uh what happens in here
+34:09
+let's see we are creating a post of course uh by a post repository and a
+34:14
+comment repository reactive SQL repository is good I'm going to do a post mapping pre-authorized I have um
+34:20
+restriction that only authenticated users can create posts okay and then I
+34:26
+do Post save of a request of of an entity of a new post I'm saving it into
+34:31
+into a reactive repository when you save it into a reactive repository you you going going to be given a post of that
+34:38
+remember nothing happens until you subscribe to this baby if no one subscribes to this post mono nothing
+34:45
+happens good now uh the problem is that in on the next line I need here the post
+34:51
+that was created previously to fetch its ID and Link a comment to that new newly
+34:57
+created post make sense so the first thing that I could do is post monolock
+35:02
+but that will I told you don't do that so I will avoid and instead I will remember let me just that
+35:11
+I can have access to what's inside this mono of post with either map or flat
+35:20
+map now looking in advance a bit I realize that I'm uh in this whole game here I'm going to save over the network
+35:27
+to someone else as a consequence definitely this baby is going to give me a mono or a flux probably a mono now
+35:34
+this mono over here I need to chain with my own therefore to put it in another way
+35:42
+in a in a map or a filter you are not allowed to do network if you want to do
+35:48
+Network you don't need to use map but flat map to chain the new the new call
+35:55
+into your change and to subscribe to that guy flat map so now I have access
+36:01
+to the post inside I can do this baby
+36:07
+inside okay that kind of makes sense for now let's just keep keep fixing
+36:13
+compilation for now I need the post also to send a um a a message on rabbit so
+36:20
+here this send post created event I'm going to do the same I'm going to do the same because I'm new to the reactive
+36:26
+thing and does it work let's see it's a post send post created event the problem
+36:32
+is that this returns me void H what can I do I'm trying to send a message over
+36:38
+rabbit one way to handle this is to do on next do on next is a call back that
+36:46
+gets run every element is emitted from above what does that mean it means that when the post mono
+36:52
+here is emitted this ex this will execute effectively sending the message
+36:58
+over rabbit good and me coming from imperative world I think I'm done let's
+37:04
+not mind the the yellow warnings from intellig I'm going to run the
+37:09
+tests this is not going to insert anything
+37:15
+why why I mean like this neither this
+37:20
+nothing not the post will not be there the comment will not be there you can
+37:25
+check out the the Tex if you want but that's what they are saying right now nothing is inserted nothing is sent
+37:32
+actually this two never work because i' never subscribed I never subscribed to
+37:39
+these Publishers I mean like these two are never sub this is what intellig is telling me hey you never subscribed
+37:45
+it and but I know how to how to link them together I can I can do a
+37:52
+zip I can do the problem is now that you know already that I can say flat map
+37:57
+sorry I can say return return and return a reactive chain for example I could do
+38:03
+return this but that means I will I will give to Spring a mono basically this mono the
+38:13
+flat map and this chain will now fire up and the save will happen but what do I do with this baby I need to chain it to
+38:22
+right so what I can do here is to do the do on next in the same chain somewhere
+38:30
+after I insert or maybe before I insert the comments so what am I doing I send
+38:38
+the post created event and then I save the comment into the database okay creating the initial comment again you
+38:45
+can see a nice reactive chain one two three chain one to the other and that's a pattern in reactive programming chain
+38:51
+chain chain return to Spring Run let's see what happens now
+39:00
+we have use case one more
+39:06
+Run Okay use case 4 says null pointer exception cannot at this
+39:13
+line uh create template no not here cannot invoke authentication get name
+39:19
+uhhuh perfect where is that in this line here here I'm using security context
+39:28
+holder now in blocking in a blocking
+39:34
+world including when using virtual threads um when you start executing on
+39:40
+on a given thread you never leave the thread this is a traditional way of working with handling HTTP request in
+39:45
+Java on the backand side as a consequence we historically we've been adding information metadata about the
+39:52
+current request on the thread local anyone heard of thread local until today thread local n that's like two3 of you
+39:59
+good that magic place where you put stuff and that gets carried away with you wherever you go now in reactor we
+40:07
+keep jumping from one thread to another so they could not have possibly bind anything to the current thread as as a
+40:14
+replacement they've introduced something called reactor context to long story
+40:19
+short to implement this in a reactive way you need to do a security context a reactive security context holder get
+40:26
+cont context now many people don't understand why this get context return you returns you a mono of security
+40:31
+context what's the magic behind the idea behind is that this mono of
+40:37
+context okay this is going to be a tricky one um for this to give you the
+40:42
+actual security context you need to subscribe to it and every time you
+40:48
+subscribe to to some mono or a flux you carry along with the subscription the
+40:54
+reactor context so if I want to enrich a bit the diagram we've seen here when you
+41:00
+subscribe above where are you in here maybe nah I want a simpler one
+41:08
+uh just a second here when the when the flat map subscribes to the buffer
+41:13
+because it's a right basically the flat subscribes above along with the subscription it propagates this magic
+41:20
+thing called reactor context it's a it's a map it's a hash map it's a map moving
+41:25
+upward to to how you following your subscrib chain right and then up here at
+41:32
+the at the top somewhere maybe several layers above someone will want to see the current user name but that thing was
+41:40
+added by Spring at the bottom of this chain and propagate it from operator to
+41:45
+operator until this guy in that invisible reactor context so the reactor context is a map that is carried from
+41:52
+the subscriber into the publisher in in a web fuction the rest control method spring is subscribing to your monos and
+41:59
+adding the security context to it okay that's really really tough so that's why
+42:04
+this is a context mono because to get access to that and basically get uh from
+42:11
+the um context get outside the authentication name like we did over
+42:17
+here someone needs to subscribe to this baby okay so long story short this is
+42:23
+like the mono of the username like the you username mono good and again someone needs to
+42:30
+subscribe to it but the point is the commment that I want to construct using the username I to get to be able to
+42:37
+instantiate I need to unpack this mono how do I unpack this mono username mono
+42:43
+map map because is an inmemory transformation I don't do Network to instantiate a comment right and I'm
+42:50
+going to say given a logged in username then instantiate the comment like this
+42:57
+what this gives me back I return so you see this method suddenly has to return a mono of comment whoever is going to
+43:03
+subscribe to this is going to propagate from operator to operator until this guy who is going to give you access to the
+43:09
+security metadata like I describ previously I'm not going to use any variables I'm going to inine variables
+43:15
+into a single lovely chain isn't that cute don't you want to stop doing whatever you're doing and do
+43:22
+this instead okay and then do map again let's do because I've seen psychologically speaking in
+43:28
+the teams um um playing with reactive programming I see people much more geek much more hey let's if I can use four
+43:35
+dots let's use four dots right let's yeah it's it's a mindset it's a mindset
+43:40
+it's a mindset it's not wrong it's just a mindset good create ini and suddenly this baby over here now returns me this
+43:47
+returns me a mono of this new comment I want to save starting from that comment
+43:52
+I'll save it so I need to swap these two around I need to start with this baby and then save it like this flat map
+44:00
+because I'm hitting the repository so flat map comment
+44:06
+repo repo for DOT save or if you want the long version entity save for that so once I
+44:15
+have a comment flat map save it okay and that should propagate the react so again
+44:22
+while the tests are running what happens right now let me bring it in the same
+44:28
+picture I return back to Spring here this flat map spring subscribes to flat
+44:34
+map flat map subscribes on top here subscribes here causes this to to to
+44:40
+touch the database and then that emits a value down that value that post is given to this Lambda fun after that runs is
+44:48
+given to flat map which then subscribes to the create initial comment in here
+44:55
+which sub subscribes which subscribes which subscribes to this guy who is able to unpackage the security context a
+45:01
+meting value value value that value comes here and goes to this flap map
+45:06
+who's going to subscribe are you still alive I'm not sure how much you can I
+45:12
+okay you get the point it does it work let's see not yet what does it say o 500
+45:19
+method not allowed what am I doing uh let's try to restart sometimes it has a delay
+45:27
+hm okay okay people actually put destroy this method and put this all all this
+45:33
+because why not we can put this into here somewhere but let's make small methods three or four operators for it's
+45:39
+still it's still red why what does it say uh method not allowed what do you
+45:45
+mean method not allowed post mapping I'm missing a what
+45:52
+50 oh uh I have a compilation the same sem don't you love Java you tell me the
+45:58
+semicolon Yes we are fighting monsters and the semicolon killed us and that's the B did
+46:05
+not epic fail okay use case four is running oh my
+46:11
+God ladies and gents fun but yeah let's see are we all green yes all green amazing job right fun um cool the only
+46:20
+problem here uh right now the code is okayish
+46:26
+but it has a little issue the fact that this send post created event is sending over rabbit and that is hitting Network
+46:36
+or at least doing some sort of Io if it's storing locally or hitting HTTP uh
+46:42
+it's say it's sending that message somewhere and although it's not visible right now it could turn down turn out to
+46:50
+to to harm us later I actually had a client that had a problem with sending
+46:55
+messages on Kafka and because on high load Kafka wants to upload on dis the
+47:01
+writing on the Rox DB on my dis bottlenecked the whole flow and writing
+47:07
+in the database became the bottleneck of the entire flow one single database they had to write synchronously each message
+47:14
+because it was there were too many messages to send to the broker it cached some of them locally and the cach Bott
+47:21
+licked can you imagine how stupid this sounds the cash Bott licked
+47:26
+anyway so uh this one if you want to play it in a different way you
+47:31
+can um let's see if I remember how to do that uh it's called the outbound message
+47:38
+and you can inject yourself over here a sender which is the reactor driver for
+47:44
+rabbit okay can I can I I want to do this please it's a it's a re it's a uh
+47:51
+uh Radioactive rabbit huh there there you go and radioactive rabbit this has the
+47:58
+way to send with publish confirms uh just just the outbound message all right
+48:05
+to a key to a what to a send options I don't care to a send options I think
+48:12
+it's like this something along these lines and the post created event Let me refresh my memory how is it called I
+48:19
+think I should uh I should fetch it from here post created event thank you this is the reactive Drive to send rabbit
+48:28
+right of course like anything reactive is going to send is going to give me back something with mono right and um um
+48:35
+giving me back a flux even a flux even uh because it you I might be sending
+48:41
+multiple message I need just to wait for the completion of that flux I don't care
+48:47
+about any message just tell me when it's done and I'm going to say then and return here back a uh mono void
+48:56
+so you see out of a radioactive Rabbid sending a message I don't expect anything out so I'm going to I'm going
+49:03
+to reply with the monoo but now the method where it's c is not subscribed
+49:08
+you see is not subscribed how can I fix this well I can do flat
+49:16
+map but if I do flat map I change the element because flat map given the post
+49:23
+returns me void right I lose the element so what I can
+49:29
+do here is to do map and come back and return the original post it's actually
+49:34
+then return then return please then return thank you right and basically
+49:40
+take the post from the closure of this Lambda and return that further right do you do realize that I am in a Lambda and
+49:47
+then in another Lambda but actually not a Lambda but after a completion I can do that or I can discover a reactor
+49:54
+operator from among the 100 plus which is called delay until which is doing exactly this this
+50:01
+is just an example of the many operators that can simplify a bit your life if you know them if you don't they're going to
+50:08
+give you more headaches what delay un does again marble diagram is going to
+50:13
+wait for the original just a second it's going to wait for the original element up above when that element comes in is
+50:20
+going to fire in my case a monov void this discarding any any values from that
+50:26
+monoid and when completion comes from that is going to emit the original Circle down what's not visible here is
+50:34
+the blue arrow to subscribe to this mono that blue arrow fires up everything that
+50:40
+blue arrow extends the rabbit message in the end all right let's see if I got it
+50:46
+right see whether the test works it's it wasn't EXT it wasn't really bad what I
+50:52
+was doing before with the uh rabbit uh template plate but this is more reactive
+50:57
+and more um non-blocking if you want right all good until here not quite yeah
+51:05
+wow yes any any any thoughts questions
+51:11
+please what what would happen if rabbit fails would the whole flow blow up yes
+51:17
+thank you do we need to test that yes thank you but first let me call my
+51:23
+manager you're B what if the rabbit is down should we not be able to create
+51:29
+posts we don't care about the rabbit oh poor rabbit you're right they don't care about the rabbit what should we then do
+51:37
+in case the rabbit fails uh on error resume I think it's called let's
+51:45
+on error return or resume whatever error exactly whatever arrrow swallow it and
+51:51
+return an empty okay and done fix right you can just silence the error
+51:59
+okay other things other thoughts here if not yes
+52:07
+please yes on line 46 on line 46 over here we have um let me put it on the now
+52:14
+it's better right I explained it no no I'm kidding um look what happens here
+52:20
+thank you for the question what happens here is that given a post from above the one created with the ID inside and
+52:26
+everything I need to get the ID of the post and the request title from the inbound request object and pass it to
+52:34
+the create initial comment why does this have to be returning a mono is because
+52:40
+inside of it it uses reactor context holder to retrieve the current username therefore I have to subscribe to it with
+52:46
+a blue arrow every time when I draw the blue arrow will be a subscription I'm going to subscribe to that passing the
+52:53
+reactor context from Spring and remember remember when I drew when I drew that thing on the screen that was the
+52:58
+explanation so I subscribed here to this baby and then they subscrib to that this
+53:04
+subscribe and then subscrib to this giving you a security context P once
+53:10
+that um a comment is created here that mono comment gets out I need to save it
+53:17
+and now why is it a flat map because uh given a comment in that mono I will take
+53:23
+the entity actually the B know know no I know why I don't here much
+53:30
+better the comment from inside that mono is sent to the repository and then I
+53:36
+have to subscribe to the save for anything to happen so I have to flat map
+53:43
+it any other question any other thought here
+53:51
+please yes
+54:05
+but the comment is bound to the post I really think you need to save the
+54:10
+comment anyway but you are saying if the rabbit fails to do what to take another
+54:16
+path to do something else well in that case instead of returning here an empty
+54:21
+mono do your stuff
+54:27
+on the error comes from above when the error comes from above the error signal comes from above from the send post
+54:34
+created event on rabbit that error signal is going to get translated over here into anything you like you like I
+54:41
+put it a mono empty but you can then there on this subscribe Arrow do
+54:46
+whatever do more Network save stuff in the database do whatever you want right so to recover you you're basically
+54:53
+saying what if I want to park the message in the table for later processing then you can do that and save
+54:59
+into a repository it's a bit of cumbersome work but this is the way in this U
+55:05
+function
+55:13
+please right and that would allow me to not do Lambda in Lambda so the
+55:18
+observation is that I could close the parenthesis here and do this isn't that c that's
+55:25
+better because I don't do Lambda in Lambda I will transform and there
+55:30
+actually much better like this I mean like much readable if it is okay or not
+55:35
+to do the save of the comment after you send rabbit I don't know if same rabbit
+55:41
+might time out I don't know uh but we're
+55:46
+playing it we're playing it right it's baby steps now we have a mono comment and then save other thoughts on this
+55:54
+example I I like better taking questions from ideas from you
+55:59
+guys interesting interesting very very interesting let's recap and exactly this
+56:07
+is the feeling this is the feeling the teams stare at some seven lines of I
+56:15
+program with them there was an awkward silence everyone looking in there looking in there at the at the
+56:23
+code for 10 minutes one of them printing the the paper with a pen drawing like I
+56:29
+draw what the signal mother trying to understand who do who to subscribe let's
+56:35
+do it one more time because this is so fun let's do it one more time let's fit
+56:40
+the screen better like this and let's try when you return this mono to Spring spring subscribes to this guy this
+56:46
+subscribes to this guy this subscribes higher above and then finally it subscribes to save which brings me
+56:52
+element let's put them in green the elements the element go goes here when the delay an has an element can I show
+56:59
+you the Java do for it let's see yes when the when the delay element has an element it will fire up one more it will
+57:05
+subscribe to this it will call the Lambda And subscribe to the new the blue line is not visible but it's here you
+57:11
+need to read between the lines between the gpeg it's there it's a blue line which causes this line to fire up this
+57:18
+reading the marble is one of the most complicated so this delay un is subscribing to what exactly to this
+57:26
+baby the one error resume because it's an operator subscribes to this and this fires up in here comes back with
+57:34
+actually not here but down down below to the rabbit which fires the message on
+57:39
+the Queue and returns you back what a monov void nothing basically just a completion signal returns you that
+57:47
+completion signal is ignored by the delay until but if return you instead an error red the on error resume is going
+57:53
+to subscribe to this baby and it's going to fire you back a completion signal the completion signal is ignored Anyway by
+57:59
+the delay until who is just going to play the post that initially uh uh got
+58:05
+in the the green line the green bubble here is going to be uh uh is going to be uh outputed at the output at the final
+58:12
+flux all right and then after that the element actually this empty over here
+58:17
+not the empty the post from above the one here is going to get to this flat
+58:23
+map here which with subscribe to the initial comment now I'm going to throw myself in
+58:28
+there good I come back from there I flat map B meaning that I'm going to
+58:34
+subscribe to the save fire the database and then finally eventually finish and
+58:40
+return the comment out by the way why am I returning the comment oops
+58:46
+then which gives a welld deserved monov void why would I want to return the
+58:52
+comment doesn't make any sense uh so again staring at the screen staring
+58:58
+at the screen mhm good good I mean real life with reactive programming right
+59:03
+this is life hashtag good uh What else here nothing here we're done uh if of
+59:09
+course the test pass use case four I deserve a raise all right now really now
+59:16
+the guys in the reactive teams that are handling 1,000 request per second stuff like that they are 15 years plus 10
+59:21
+years plus like bottle bottle hard and Dev velers really hard to manage all this
+59:27
+madness all right let's do the next one create comment H let's give it a
+59:35
+try how hard can it be let's see first of all let's fix the compilation instead of rest temp by the way rest template uh
+59:42
+you may have heard of the deprecation notice not deprecation but maintenance
+59:47
+mode um are you worried did you know about this who knew about the
+59:52
+maintenance mode all right are you scared of it yes ah what is going to happen with rest
+59:58
+template folks they didn't change it for 10 years anyway but anyway anyway they are pushing you towards the web
+1:00:05
+client okay but you know themselves the pivotal team when they published this
+1:00:12
+when they put the deprecation notice Community started crying and they said if you have a spring MVC application
+1:00:19
+that works fine there is no need to change imperative programming is the easiest way to write understand stand
+1:00:24
+and maintain the code right so uh if you have a large team large team Juniors
+1:00:30
+included May uh pay attention about the Steep learning curve like we discussed just now a practical way to start is
+1:00:36
+just to use web client. block and that's what I see in many teams they would do they do web client.
+1:00:43
+block and they they leave heyy ever after there's no problem in doing that especially with virtual threads coming
+1:00:49
+into Java 21 so we expect that for a wide range of applications the sh shift
+1:00:54
+the full shift web client into web flux web flux is unnecessary because we are
+1:01:00
+not handling that much load um that to to to take us down if we don't use
+1:01:06
+reactive programming so in other words it's perfectly fine to start with web
+1:01:11
+client web client and to when you translate from rest template web client
+1:01:17
+web client post Udi right all right Udi and then the is
+1:01:25
+perfectly fine to say here retrieve body to mono and then at the end
+1:01:31
+block nothing is wrong if that block over here blocks of virtual thread what
+1:01:37
+you wasted what 200 by so it's not really an issue in in in in Virtual TRS
+1:01:43
+but it was an issue for the past 20 what 28 years since Java was invented
+1:01:49
+because that wasted over here in imperative programming that wasted half
+1:01:54
+a megabyte of memory of a thread that was blocked of an operating system
+1:02:00
+thread that was blocked over there waiting for the freaking Network that had the hiccup right right so here body
+1:02:10
+good and then at the end here body tomon retrieve first of course
+1:02:15
+retrieve this is a request yes just a second what who put this require not n
+1:02:21
+in my code I didn't hm so this and this is a body value I think thank you and
+1:02:28
+then retrieve and then body to Mono to this string class and that's again a
+1:02:33
+mono of sorry a okay good now let's call a
+1:02:39
+friend to see whether he can do what's what have to do next and knowing that if
+1:02:45
+this touches Network I'm not going to do Block in front of you because I'm trying to go towards a to embrace reactive
+1:02:51
+programming completely with block you with block you keep out the dragons
+1:02:58
+you keep out the the bugs and the danger right but if you really want to orchestrate these flows and you will see
+1:03:04
+in the last in the second in the next hour a very motivating example with something that can with only reactive
+1:03:10
+can do right so I'm not going to do block I want to fully embrace the reactive Paradigm over here which means
+1:03:15
+that if I touch network over here and there these two things are going to return a mono of a buan because I
+1:03:24
+brought stuff over the network right now what do I have to do here to return I
+1:03:30
+have to do result map okay equals exactly what do I have to do
+1:03:35
+here I have to do result actually that's a mono what I want to do here first it's
+1:03:42
+a result mono fair enough and then come on comp it thank you that's it so I'm
+1:03:50
+returning out a mono of a buan uh which reflects whether the result from that
+1:03:57
+guy is all right all right good is unlocked in this game over here things are going to get wild very wild because
+1:04:05
+this safe over here is now IM mono the same here okay this let's call it safe mono
+1:04:13
+safe if we survive writing this example we U we deserve a break but it will take a 10 minutes or something find by ID
+1:04:21
+returns me a mono it's a mon post good what next
+1:04:27
+folks this particular example is too complex to migrate progressively I need
+1:04:32
+to Big Bang it a bit okay I'm going to leave the original code up up here and we're going to write again thinking step
+1:04:39
+by step what to do and actually I'm going to write the code at on top here
+1:04:45
+and delete stuff as we go find by ID is good to go we need a find by ID to get
+1:04:51
+the post from the database then let me shut up the FR good and now I want these
+1:04:58
+two to happen but you see the two results the two boans I get from them they have to
+1:05:05
+be end what to do here what to what to how to
+1:05:12
+start I I I will take the the post mono and do
+1:05:18
+what a flat map a flat map because based on the post I want to call to hit
+1:05:25
+network is safe I see it returns me a mono so I want to change this bullan
+1:05:31
+into my flow like this good this returns
+1:05:36
+me a mono of a buan okay and that is my safe mono let make a variable safe mono
+1:05:45
+up until here all good I want to take it baby steps right next
+1:05:52
+one I know that no one subscribes to the flat to this particular publisher we are
+1:05:57
+going to do that but just a bit later let's repeat the same thing post mono to
+1:06:02
+do the other call to the is unlocked because you see both need the post both need the post that was
+1:06:09
+retrieved here post mono dot flat map the same given a post then play is
+1:06:18
+unlocked of that post author good and that thing is a let's say unlocked mono
+1:06:27
+good what do I need to do
+1:06:32
+next combine them somehow how zip it zip zip it so mono zip and
+1:06:42
+we're going to zip the safe mono with the unlocked Mono by passing a function
+1:06:47
+over here that taking two bullan returns A and B what yeah yes of
+1:06:55
+course okay this thing over here returns me a mono what is that let's say safe to
+1:07:02
+send Save to save folks I'm I'm I'm writing the
+1:07:09
+code with an imperative style but this is how I think at least me I step by
+1:07:16
+step I build my data okay I I I construct the data but what do I do next
+1:07:22
+let's see I have inside the mono a boan telling me
+1:07:28
+whether I am allowed or not to save a comment what next I could filter let's try that mono
+1:07:35
+save to save filter filter by the bullan strange if you want to be geek
+1:07:43
+and people usually are geek you're going to use the identity function
+1:07:49
+oh but that's gonna by the way does it work no why
+1:07:54
+not don't tell me it's a it should be a bull identity let's stick with the basics B Arrow B nothing is ah perfect
+1:08:02
+filter and then what next so what would I see in after I apply the filter
+1:08:07
+operator the filter operator if there is an element not matching the filter is going to skip the element returning back
+1:08:14
+a mono which is empty basically you see so let me put a comment here this filter
+1:08:20
+is empty or not the following mono is empty or not what
+1:08:28
+next flat map let's try that uh so we are we say filter I want to get the
+1:08:33
+information from the filter here do flat map good I get now the as the result the
+1:08:40
+B perfect and then
+1:08:46
+what I don't have the post but I want to save it let's try to save it this is
+1:08:52
+how this is how we think right the baby step let iterate on this okay like that
+1:08:58
+comment very good the problem is I don't have the post where do I where do I where do I
+1:09:05
+get the post from oops any idea
+1:09:11
+here I lost the post the B is the the one from let's call it B mono for uh to
+1:09:18
+be more zip it again yes of course let's do it again I can do it once more let's do
+1:09:26
+this that's exactly what you could be very good mono zip when I want something
+1:09:31
+from another mono I can just zip it in right so I mean like so let's do this
+1:09:38
+post mono B mono all right and then what and then a function taking two arguments the first one will
+1:09:46
+be proudly post the second one would be B okay Arrow
+1:09:54
+and now let's try to put this thing over here right that's what we are trying to do all good this is survival in reactive
+1:10:03
+I mean this is what all of us did when they started doing reactive the first
+1:10:08
+time I was able to do the safe congratulations what next with
+1:10:15
+me what next actually did this also I didn't do the throw whoa what the heck
+1:10:21
+is that h when should I throw
+1:10:26
+this switch is empty the filter removed the B if it was false so the filter
+1:10:34
+returned back an empty mono if the the B inside did not was not true if this was
+1:10:40
+not true this one returned empty empty uh if B equals false or not
+1:10:48
+empty exactly carrying the True Value in so I can do here switch if
+1:10:55
+empty switch if empty switch if empty and say if it's empty then I want to
+1:11:03
+play what what what here mono error mono do error and P paste this
+1:11:12
+in oh my God what
+1:11:20
+next log log what what what log log
+1:11:25
+uh what do you mean you mean like DOT log block ah at the end block of course
+1:11:33
+[Music] block because I can't do this anymore
+1:11:40
+block block everyone no no no it's you you are this close to finishing it go return of
+1:11:48
+course every time you have something that you need to subscribe to don't block don't subscribe return
+1:11:58
+done what what let's see refresh reload the
+1:12:05
+tests this is use case number five yusys number
+1:12:11
+five not acceptable wait a second let me just try what is
+1:12:18
+this I know it's beginning to look a lot like Christmas
+1:12:24
+what the heck is that it's a comment in a promise of a promise so I'm going to
+1:12:29
+promise you I'm going to promise you I'm going I'm going to give you a beer it's a promise of a promise of a beer
+1:12:35
+excellent come on what to do you can't return a mono of mono it's
+1:12:40
+nonsense what should we do it was so easy the C before right I
+1:12:48
+mean I think the original class I'm going to do something very wild here
+1:12:54
+flat map M Arrow M what the heck is
+1:13:01
+that your gut feeling should tell you we're doing something wrong here at this
+1:13:06
+point we should tell you what is this doesn't look well at all your instincts should go like alert alert something is
+1:13:13
+going to let's see use case
+1:13:22
+five but many of them whoa we are good developers
+1:13:28
+this garbage actually works amazing right uh use case five I have a problem
+1:13:34
+here when I have a non-existing post ID the code should have thrown an error the
+1:13:41
+code does not throw an error right now can you guess
+1:13:47
+why if the post ID was not in the database this code does not throw an
+1:13:54
+error what line should I be looking at 30 or
+1:14:03
+39 39 is something that has to do with B much later than retrieving the post
+1:14:11
+from the database retrieving from so what would find by ID give me if there is nothing
+1:14:18
+in the database for that ID mono a
+1:14:23
+how does mono empty look mono empty what happens next if
+1:14:30
+there is an empty signal coming from this to the next ones flat map if the
+1:14:36
+flat map receives a an empty this this this just this line no green thing if
+1:14:42
+there is no green thing there is no let me let me draw this better a bit I'm going to put it to the right here I want
+1:14:50
+to draw it so if there is no not there this then there won't be any this there
+1:14:58
+won't be any this so what's going to what's going to
+1:15:04
+happen the flat map is going to return an empty make sense flat map needs a data signal to work flat map needs a
+1:15:12
+data signal to work if there is no data signal coming to flat map nothing happens all right so all right fun uh so
+1:15:21
+how to fix it switch if empty switch if empty like
+1:15:27
+this and say if from above there is an empty uh mono coming in I want to play
+1:15:33
+another mono and that mono would be an error all right saying new no such
+1:15:40
+element exception for example that would with with basically
+1:15:45
+when when this Returns the completion this would return an error and all
+1:15:51
+right again
+1:15:57
+if a signal again single the class
+1:16:04
+single let's see single all right the signal
+1:16:12
+operator expects one value otherwise throw an error is this what I
+1:16:20
+want yes done single if it's empty it's going to error so you see this thing
+1:16:26
+over here is shorter than this and of course more
+1:16:33
+[Music] geeky it's one word and then again we stare at
+1:16:41
+it finger perfect thank you that was a nice one good does this uh pass all the
+1:16:48
+tests for use case 5 let's let's see this in action and then I'm going to
+1:16:53
+show you the bug I discovered in production in my systems during the workshop two times they turned yellow
+1:17:00
+white you know they went to production they came back that was very
+1:17:07
+fun twice fun not fun for me it was a bit depressed because those guys had 12 years of experience five of which in
+1:17:13
+reactor and they did had this bug in production the bug is right now in front of us let me show it to
+1:17:21
+you folks look at here first of all um do do any of you suspect where I'm going
+1:17:27
+I'm curious if you see the bug in this code or not um use case
+1:17:34
+five use case five works but has a little performance issue
+1:17:42
+undetected with what how come I how I I call it once
+1:17:49
+what do you mean
+1:17:55
+I subscribed to it not twice three times what very good you you you you
+1:18:02
+found it the post did you have actually had it sometimes did you had the
+1:18:09
+issue not production but you discovered it yourself good you see this post mono
+1:18:14
+here is being subscribed four times what let's do the Aro thing again yeah
+1:18:22
+again so let me re okay spring comes to the party
+1:18:28
+subscribes to the flat map flat map subscribes to zip zip subscribes let's
+1:18:33
+see the zip diagram although unspoken here in the diagram let me put it in the right side
+1:18:39
+so I can draw it what some people complain about these marbles is that they don't show the blue
+1:18:45
+arrows but the elders wisdom says that if you see the the black arrows starting
+1:18:51
+at the same time at the beginning it means there are some subscribe signals
+1:18:57
+going to both of them what does that mean it means they run in parallel at
+1:19:02
+the same time and they are both subscribed at once as they people wait for both to emit a value fun when both
+1:19:10
+values are in I'm going to merge them and return them further but the
+1:19:16
+the the what happens in here is that the zip the zip would subscribe again on
+1:19:25
+both post mono and B mono so I'm going to subscribe once here once here and once to B mono B
+1:19:33
+monono will subscribe after some some fancy things to this and this will subscribe again to Safe mono and to the
+1:19:41
+no sorry to Safe mono and unlocked mono but when when this subscribes to this
+1:19:47
+flat Maps the flat Maps subscribe to this again once twice three times do you
+1:19:53
+want to see this let's look in web flux log uh the flow that we're trying to
+1:20:00
+check is called create um create comment
+1:20:07
+okay I'm going to search in my flux for
+1:20:14
+this uh something is fishy I don't oh right I need to look for among the last
+1:20:22
+ones
+1:20:29
+[Music]
+1:20:41
+here who would have thought who would have thought I'm firing networks three
+1:20:47
+times you got it you you nail it how to fix it you know
+1:20:54
+you can put cash in here single cash that's the fastest way out of it what the heck is folks you know there
+1:21:01
+are only two things hard in programming cash invalidation and naming
+1:21:07
+things ever heard of that before when you put cash you should be
+1:21:13
+scared I should all of us should be scared because cash cash in general can
+1:21:19
+produce inconsistencies unreproducible bugs whoever had anyone had a problem in
+1:21:25
+production due to a cash that they could not reproduce in local there you go you can hunt days for that weeks I know a
+1:21:32
+team two weeks they spend and then someone said reverse proxy you know so
+1:21:38
+in this case the cash over here however is not a global per application cache is
+1:21:44
+a cash in the in the reactive chain that cash makes the followers the the the
+1:21:50
+other future subscribers don't so you see let me put it in the in the right side here this cash thing when you
+1:21:58
+subscribe first time it subscribes above to the post repo find Returns the value
+1:22:04
+down right but the same value here is stored somewhere inside the cash so then when another subscriber comes in that
+1:22:11
+value is being returned to any future subscribers without the cash hitting again above you see so it's a cach per
+1:22:19
+reactor chain it's not a cach per application very important and that
+1:22:24
+indeed fixes the problem
+1:22:31
+yes
+1:22:36
+yes well if three posts come in at the same
+1:22:42
+time the three posts will enter this function three times the red the green
+1:22:50
+and the blue each each of them are going to do Post repo post repo post repo all of the
+1:22:58
+three are going to create their own monos each of these monos is going to be
+1:23:05
+cached inside there is no communication between concurrent requests there is that's what
+1:23:13
+I was trying to say it's not an application wide
+1:23:21
+cach yes but the post mono let's play the game again yeah and to be honest my my
+1:23:29
+mistake is that I'm not putting the operators one per line let's see again spring comes in goes to this ZIP the zip
+1:23:37
+subscribes to the post meaning the cash by the Bono zip subscribers once
+1:23:45
+and twice two more times three subscribers to the cash operator but the
+1:23:51
+cash operator in there any subsequent subscriber it gets is going to not
+1:23:58
+subscribe once more above more than once so yes indeed I'm going to write here
+1:24:05
+there are three Downstream operators subscribing
+1:24:13
+to uh the post mono variable but
+1:24:19
+but but uh the operator does not
+1:24:25
+subscribe above to single more than
+1:24:35
+once there will be three subscriptions coming to this guy but the cash above would only fire
+1:24:42
+once now is your question related to multi- threading and parallelism race
+1:24:47
+conditions in this regard or I've just answered this because you could go that way way could say hey if the three
+1:24:53
+subscriptions coming the same time would the cash allow the second call to go or not there is a dark moment there if you
+1:25:00
+think a bit the three subscriptions may come in the same millisecond on
+1:25:06
+different different threads what happens you have to experiment to find out and read the inside but as far as I'm concerned over
+1:25:13
+here the cash saved the day because it only subscribes once
+1:25:19
+above let's check that uh in the
+1:25:25
+log here find
+1:25:32
+up
+1:25:37
+done any other questions here debate
+1:25:43
+what no no I'm going to refactor this completely after the after actually from
+1:25:48
+those teams having these issues years later they came back and say we we had a rule afterwards you never Define a
+1:25:55
+variable of type mono or flux ever in your life never ever ever ever ever yes
+1:26:01
+please because then you can wire it twice and it's very easy to get this wrong super easy to get this and no one
+1:26:07
+would write test for that he can you imagine what happened if the first line 30 would be a
+1:26:13
+save do you see two rows in the database now that gets really fun right
+1:26:19
+repeting a get call ah inserting to two rows yeah right yes
+1:26:28
+please yes we will chain everything yes the same idea instead of a cach can we
+1:26:34
+chain the whole thing we will we will do that after the break but it's time for a
+1:26:39
+little break 10 minutes or 15 15 minutes any other question related to this code right now besides this chaining thing or
+1:26:46
+anything from from before if if there's if there are any questions you can also
+1:26:51
+approach in the uh but it's time to have a little break let's put it 15 minutes that means 3
+1:26:59
+12 12 p 3 see you back uh and enjoy the
+1:27:09
+break okay good another word better much better good uh more with more more
+1:27:16
+Menace right okay so we have some improvement ideas um two or three folks
+1:27:23
+come came forward here and suggested exactly what I had in mind I love it when this happens because it's it's a
+1:27:28
+natural followup the first question to to address it um in sequence came from
+1:27:34
+from there saying hey hey is it cash a good idea what if people don't know about this cash and they end up linking more
+1:27:42
+more times the same the same one isn't this dangerous yes it is and I told you
+1:27:48
+the the conclusion that the teams had they don't do not Define variables of
+1:27:53
+type mono and flux again so let's see what happen I'm going to undo the cache
+1:27:59
+I'm going to I'm going to get back to the bug right to the to the repeated Network call and now let's see what
+1:28:05
+what's what's what's going to happen if I will in line destroy the variable I'm
+1:28:10
+going to put post rep of find by ID here here and here and I guess anyone here in
+1:28:15
+the room would now have a suspicion something is fishy right I mean I don't think any of you is going
+1:28:21
+to write code like this submit the P request and like I'm done I don't think
+1:28:26
+so I mean like I really I really have a a feeling this won't get pushed and
+1:28:34
+submitted like that okay so um but then how do we avoid linking it multiple
+1:28:39
+times the idea is the same you start with um we start with this post
+1:28:45
+mono once and you unpack it dot
+1:28:51
+flatmap flat map and then you say given the post arrow and a Lambda now whatever C comes
+1:28:59
+afterwards I'm going to push inside this new Lambda uh that now has access to the
+1:29:06
+mono to to the to the post inside just let me double check so we have one hour
+1:29:11
+okay P done if you do that the post becomes available in the closure of this
+1:29:17
+large Lambda by the way I don't I'm not a big fan of having such a big Lambda if I have a Lambda more than three and even
+1:29:22
+my intellig J cries hey what is here my friend what is here we are having a
+1:29:28
+party how many lines right yea stop for Christ and then this flma flma flat this
+1:29:35
+doesn't make any sense I have the post available already right now the post
+1:29:41
+here is also readily available in the closure falling from here so I don't need to zip Kung food thingy I just need
+1:29:47
+to say instead of this baby I need just to say let's see if I can engineer it
+1:29:53
+out at least invasive um can I say B mono do flat map maybe and then based on
+1:30:00
+B Arrow this okay and this flat map M Arrow m is gone is it gone please let
+1:30:07
+tell me it's gone gone forever return pH it was weird right uh flat map M Arrow M
+1:30:14
+what is wrong with you right good post Arrow does this work you see the twist
+1:30:22
+I am putting the the thing I need in a closure in a Lambda and then I pour all
+1:30:27
+the Cod needing that thing inside the Lambda and just the beginning it won't remain like that I promise but for now
+1:30:35
+the tests do they pass yes great what next well I have to engineer it out and
+1:30:42
+I will keep destroying the variables I can inine the variable from here to there of course done flat map and let's
+1:30:49
+respect these operators remember the team looking at the single and then
+1:30:56
+thinking that line right that line can cause you headaches can cause you bugs
+1:31:02
+can cause you so open line by line I once had a team we again very very
+1:31:07
+experience team they told me that for such a function they work three
+1:31:13
+months per programming of course because you can't be alone Winer including tests
+1:31:19
+performance throttling rate limiting a l sort of kung fu more complicated than
+1:31:24
+this for sure but this size maybe maybe a bit more ah three month right and they
+1:31:30
+had in total with incidents with bugs with fixes and they would keep looking I mean they they could they could it's
+1:31:36
+like a they knew it by heart they they could say it in the middle of the night they knew exactly line by line they
+1:31:42
+memorized it completely right post error safe mono is used there unlocked mono is
+1:31:48
+used there I'm going to destroy the variables good and I'm going to say is safe is unlocked and be instead of that
+1:31:56
+I have a logical I think and thank you from the boan who knew who knew we have
+1:32:02
+a method to do end between two two banss isn't that geek I mean like who would
+1:32:08
+write this but the point is the point is we get more four dots and that's very
+1:32:14
+good no this one's better thank
+1:32:20
+you for the it's it's a thing it's something in the air good mon mono save
+1:32:26
+to save I will destroy it okay let's see where this is going B
+1:32:31
+mono equals when things will get too wild I'm going to extract a method to to to explain what happens so maybe this ah
+1:32:40
+maybe maybe this maybe this let's let's give it a shot can I because if I put it
+1:32:47
+all together now I think that's a bit too much
+1:32:52
+it is functional programming style but that it might be too much is unlocked
+1:32:57
+switch EV empty and then flat map over here comes from here okay so tell you what I'm going to
+1:33:06
+extract from here to although in practice I've seen teams leaving the
+1:33:11
+flows like this to have the big p it is a one piece of code that you takes you 20 minutes to understand but it is
+1:33:18
+really but it is one single um uh we don't want to we don't jump to many
+1:33:24
+functions but I'm very close very close to extracting this very close um it's not that complicated yet
+1:33:32
+all right any other Improvement way you see here actually there is I'm in a long
+1:33:39
+lamb I need a post at the end because I need a post at the end I can't break it
+1:33:44
+and come back with this on the Baseline I can't because I need to have in the closure of this whole thing the post
+1:33:50
+from from here okay let's give it a shot and this is let's say clean between
+1:33:57
+coat reactive not clean um survival uh reactive programming coding
+1:34:05
+style all right kill the variables of course kill the variables kill the ifs kill the force kill exceptions what are
+1:34:11
+we left with lambdas really so if we we we we we rarely
+1:34:17
+do exceptions we don't throw variables we don't let's let's
+1:34:23
+make a list do you want my wish list I wish I had I wish I had in reactive I wish I
+1:34:31
+had if I don't four are you
+1:34:38
+four what for take a flat map okay uh
+1:34:44
+variables my dear be remember High School remember remember High School in
+1:34:49
+i j we were so proud of declaring more variables no more variables for you you
+1:34:55
+weren't exception what exceptions we don't have exceptions anymore you want to throw an exception take your hands of
+1:35:01
+it do mon error I didn't even ever get to to
+1:35:07
+catches but you can imagine like uh on eror something there are no more throws
+1:35:13
+no more throw no more no more catch Nothing by by exception so what are we left with in the end functions functions
+1:35:19
+and lambas so is it safe to I think it's safe to say that reactive programming
+1:35:25
+it's actually extreme functional reactive programming so if
+1:35:30
+you ever want to enter this world make sure the whole team is is is Guru are gurus in functional programming I mean
+1:35:37
+like absolute they they they Master their Java H streams like no problem
+1:35:43
+right because you can see how this code
+1:35:49
+looks I'm wonder I'm I'm looking at that for for any ideas in the room how can
+1:35:55
+you get rid of this filter here it's really annoying isn't it
+1:36:03
+yes but I'm filtering the result from is safe and is
+1:36:11
+unlocked I need the to filter
+1:36:16
+this I can't move if I understand correctly you say to move this earlier
+1:36:29
+I can't filter after single because I don't have b b got produced by this beautiful
+1:36:37
+code beautiful right I I can't put the single
+1:36:43
+above because there is no B up in there right
+1:36:48
+please you chain filters
+1:36:54
+Ah that's what you mean so uh you mean am I basically filtering once here and
+1:37:00
+again here uhuh interesting so then I would return the post out only
+1:37:08
+if wow only if but how would I do that let's try let's give it a try a fair try
+1:37:14
+um oh my
+1:37:20
+God AA um so mono zip I'm kidding mono
+1:37:25
+zip over here returns me a boan yeah but if I filter I mean like
+1:37:31
+this switch and this single were doing the same thing probably I believe God help us all that if I say here delay
+1:37:39
+until and then if I switch event oh God but where is the post I
+1:37:44
+lost the post is it post here yes we might have come with the oh my God the
+1:37:51
+parenthesis and God help us all let's run the test fingers crossed I think they're
+1:37:57
+long this way but I can I think I can do better I can instead of delay an I can say filter oh yes there you go so you
+1:38:04
+see us how many of you of us are here like 120 200 people looking looking at the
+1:38:09
+code in profound silence and finding ways to there's a filter wi by the way
+1:38:16
+yes filter wi who can play a publisher to return the boan out the guys you have
+1:38:21
+to admit they were artists this is a publisher mono
+1:38:27
+bringing you true or false this is a false and this is a
+1:38:32
+true beautiful so a filter when could do it filter when and if both of them have
+1:38:40
+to be true I can do one and then the second right I can check okay so breathe
+1:38:48
+in on your nose breathe out on your on your mouth if you do a filter let's rewrite this because my head start I'm
+1:38:55
+not sure yours but um in filter if you do a and b isn't this the same thing as
+1:39:02
+doing a and then B please say yes yes thank you right is the same
+1:39:10
+thing so then if I zip an end is the same thing as doing filter when is save
+1:39:17
+the post you see how far we go from where the
+1:39:22
+imperative um uh uh led us
+1:39:28
+initially boan I don't need this anymore
+1:39:33
+yeaa good oh my God ah omelet angels are
+1:39:43
+singing green fill your heart of with joy
+1:39:51
+make peace not war no more
+1:39:56
+nested it took us how many of us right actively participating six or seven of you giving ideas to finally reach
+1:40:04
+nirvana excellent switch EV empty H wait a second
+1:40:12
+single this gets better and better it's going to take
+1:40:19
+longer I don't care no really you you could argue it's
+1:40:27
+going to take longer but um if you play this card I'm going to I'm going to tell you that this code if you are raising
+1:40:34
+this problem deserves uh load testing so then I'm going to fire Gatling k6 JM
+1:40:40
+something I'm going to put wire Mo with with some delays behind and you're going to optimize for performance we're not
+1:40:46
+going to guess I'm going to ask what is the SLA of this and that
+1:40:51
+what is the time what is the then we're going to ask more painful questions timeout oh my God retry oh my God and so
+1:40:58
+on and so on and then the next thing you know resilience for J anyone heard of resilience for J today resilience for J
+1:41:05
+few of you too few of you what are you doing monolit so here is safe is safe single
+1:41:12
+flat map anything if anyone has anything to say Speak now or if not keep silent
+1:41:19
+how is the word okay good I'm I'm pretty proud of this code I can put it to my resume this is how I
+1:41:25
+can write code in reactive programming I really I don't know how to write it simpler than oh I do I do I don't know I
+1:41:30
+don't know I don't know I don't know I will take this oh yes let me show you map oh my God map yes yes yes don't tell
+1:41:38
+me don't tell me and then and then the next thing you know the next thing you know you're going to you're going to oh
+1:41:44
+yeah yeah much better much better
+1:41:49
+beautiful right um amazing job
+1:41:55
+good okay good now I have some U you urgent change request for the flow I
+1:42:01
+just finished um Paul came to me in the break and said hey Victor you usually I return
+1:42:07
+the ID of the post it's fair I mean like how would I
+1:42:13
+know what what I created right if I wouldn't know if I wouldn't need the ID why am I doing a post why not a message
+1:42:19
+queue if I don't okay this was big if I don't need any answer of you why do I
+1:42:26
+use rest in the first place okay this this idea only takes for
+1:42:31
+half an hour of debates in my workshops but if you don't need an answer what are you doing on a fragile
+1:42:38
+non robust communication protocol why aren't you in a queue but that's another
+1:42:44
+story I tell you you love my workshop completely wild but the point is here um
+1:42:50
+delay until H I need the ID back okay I it's easy so map the
+1:42:57
+ID the post Arrow post get ID but
+1:43:02
+wait what is this what is what is this e where is my
+1:43:10
+post Lost In transition somewhere in the digital transformation is called in the digital transformation is got lost
+1:43:17
+somewhere where here when when I when I did flat map actually even earlier look
+1:43:23
+comment it's still oh post so what do I
+1:43:28
+do it's an honest change request and this is real life with reactive not this
+1:43:34
+is like give me the ID where did I put it do you want to joke here I will
+1:43:39
+Define a variable post
+1:43:45
+ID you're right I'm un varable you don't have any ha good so where do I get the
+1:43:52
+post the last time I saw the post was here and then bye-bye because when you
+1:43:57
+did flat map you lost it it's now a mono over comment so um the first thing I would want to do is to take this and
+1:44:03
+bury it back in this Lambda I didn't change anything yet for this but then this flat map the flat map
+1:44:11
+changes the flat map changes the element from Circle to Square from Circle to
+1:44:16
+square I don't want to change the element so therefore I want going to use here the delay
+1:44:22
+until what is this delay until if you remember it plays the publisher but
+1:44:27
+Returns the same circle from above oh how cute isn't that cute right nice so
+1:44:35
+then I get the IDE do I get the ID let's see this is the mono overpost and why
+1:44:42
+can't I say post get ID let me check the post do I have in there I hope the ID
+1:44:49
+yes I have because because because because bad [Music]
+1:44:59
+habits anyway so Al lbook uh and back here I want to say the get ID don't I
+1:45:05
+see the get ID what's wrong I don't get it it's a mono overpost what stops me
+1:45:11
+from doing this if I of course I return a long out H something is
+1:45:17
+fishy um what am I doing wrong save um let me
+1:45:24
+double check let me old school yeah let's see now it works
+1:45:30
+what's wrong with you lombo aren't you feeling well today do you want to
+1:45:35
+rebuild maybe something is strange there uh lumo should have done its its part
+1:45:42
+anyway I don't want to to to consult lbook now are you feeling well so this fixed PS requests request okay the get
+1:45:51
+ID of the post is now out fun next change request you're going to
+1:45:56
+love the next one next change request is actually like you said we this takes too long to
+1:46:01
+complete because this uh post created this sending of the post created event
+1:46:09
+um this thing over here takes too long and I want to parallelize this with this
+1:46:15
+exactly what you said before I want to make this work in parallel with that
+1:46:21
+before we proceed let me check if we are on green okay simpler keep it simple right and uh wait
+1:46:30
+wait a second create comment fails for locked post we have a problem uh let's see commentary oh the
+1:46:38
+error hey who cares about the error really now I mean like and an exception
+1:46:44
+is okay don't do that don't edit your test if they fail but for the sake s of the
+1:46:50
+audience I'm going to simplify a bit no one saw it anyway except you and others so delay until the problem over here is
+1:46:57
+that this and that have to work at the same time uh what I want to do first is
+1:47:05
+highlight the fact that they are one and two both delay until what operator will
+1:47:11
+I use to call them in parallel zip so in the delay until over
+1:47:17
+here I'm doing I'm going to do a mono do zip and I'm going to zip the two things
+1:47:23
+together send post created event with all this beautiful code with this comma
+1:47:31
+Now this ZIP over here uh is going to return me a mono of of course we did not
+1:47:37
+see Toppers today so we had to see Toppers life was so fade
+1:47:43
+and what compares to a monot tole two of a voido in common that's all you wanted to see I don't really need that anymore
+1:47:50
+so I will just say them okay I I I don't really care about that and I'm going to
+1:47:55
+return this out all seems good we're good to go more zip of these two in
+1:48:02
+parallelization parallelization all right let's see what
+1:48:08
+happens now in my tests okay let's
+1:48:14
+see uhoh uhoh uhoh uhoh get new post
+1:48:21
+detail initial comment wasn't
+1:48:27
+save yeah Ah that's one Pitfall big Pitfall with um zip turned
+1:48:33
+yellow calling zip method with monov void parameter will not have any effect
+1:48:39
+what is he talking about it's about what these two things return this one is a
+1:48:45
+monov void to remind you what we are doing here we are sending a message over over rabbit over a radioactive rabbit so
+1:48:52
+inside of there there is a little rabbit returning you a monov void a monov void
+1:48:57
+because there is nothing to give back from a message sent on the uh on on a
+1:49:03
+queue so then what happens when with the zip if um one of these two completes
+1:49:09
+with empty and again look merge given monos into a new mon that will be fulfilled on
+1:49:16
+error or empty of any Source will cause others sources to be
+1:49:24
+cancelled so if this baby is not there when this completion signal hits the zip
+1:49:31
+in that moment this guy is going to issue a cancellation cancel that's another thing
+1:49:37
+that no one talks about until until bugs is going to hit a cancel upwards to the
+1:49:43
+other one that was just trying to save in the reppo saying oh hold I don't I cancel I don't need that right what the
+1:49:51
+heck is it's basically canceling the create of an initial comment when the
+1:49:56
+void here comes back right folks this is hardcore mode
+1:50:02
+this is bugs in real life what people do here they smile and they say they in return
+1:50:09
+one what yes one they want 42 the answer of universe maybe that's better that
+1:50:16
+makes much more sense 42 and you look at 42 and wonder what the heck is wrong with you but the test are green why the
+1:50:23
+test are green look the tests for this particular flow because now you are returning something some rubbish I don't
+1:50:30
+care but it's returning something right not empty not not empty
+1:50:36
+please I've heard other fun fun people saying optional
+1:50:44
+empty it's something not n but it's there something okay so not empty
+1:50:51
+please weird huh so mono zip will cancel the other one if anyone fails um right
+1:50:58
+and the delay until and all the Kung F to parallelize this this this work okay in parallel right uh right
+1:51:09
+so nice turbo exactly all right next one
+1:51:14
+uh we have like two more tests which are failing right now um use use case two oh
+1:51:20
+I want to show you one more thing before we proceed uh I guess no one really
+1:51:25
+noticed the transactional what was that
+1:51:33
+transactional whoa we have SQL remember SQL can do transactions hola and they
+1:51:40
+are not lost in reactive now anyone knows where the transaction is stored in
+1:51:46
+an imperative spring app or any app where is is the transaction stored how
+1:51:51
+is the transaction propagated between within your flow in a thread local variable using
+1:51:58
+some magic State instead of threat local where do you think the transaction is propagated now with the reactive context
+1:52:06
+anything that used to be on the thread local now moved to reactor context as well as transactions and these work I
+1:52:13
+have a test proving that trying to insert a comment that fails because the the the title is too long you can look
+1:52:20
+in the tests and really they failed when you try to insert a post which goes okay and then the the insert for the comment
+1:52:26
+fails over here this one is is rolled back I think I can actually show that um
+1:52:33
+let's try I'm not sure if I see the roll backs I don't see the roll backs in the in the log unfortunately I don't think I
+1:52:39
+see them just SQL SQL but I don't see roll backs
+1:52:44
+no now here insert into post and insert into comment initiating transaction roll
+1:52:51
+back because I tried to put a name here which was too too long so use case
+1:52:56
+create post transaction failed I have a test that proves just this okay so
+1:53:01
+transactions work good as long as you propagate the reactor context everywhere
+1:53:07
+but then one guy because it's tired and bored blocked if you do block reactor context
+1:53:14
+has no way to to to jump over the block because it's a new subscription that
+1:53:19
+you're constructing in there you are constructing a subscription and blocking your thread to get it done that does not
+1:53:25
+propagate the reactor context over that's one very important thing to keep in mind all right let's move to the the
+1:53:33
+use case to what is this trying to say get all authors by the way we had a
+1:53:38
+discussion in the previous Deep dive and um there was one of the part one of the
+1:53:43
+participants told me confirmed me told me what I like to hear that the first thing they review at a pool request they
+1:53:49
+review the tests if if if if she could not
+1:53:55
+understand what the test was were trying to prove reject put request if the test are not expressive
+1:54:00
+so use case to get all authors again is faster due to caching oo timeout what do
+1:54:06
+you know so we mentioned low testing so let me introduce it to my friend to my friend wire Mo who if you want to fetch
+1:54:15
+the contact email it has a delay of 100 milliseconds so I'm trying to fetch
+1:54:21
+again the email of a of a of an author and it should finish below 990 do you
+1:54:28
+figure out why if it's 1990 if you would really do the call that takes 100 you
+1:54:34
+would not fit the timeout make sense so it will blow up it's a it's a check for
+1:54:39
+the cash so it's a cash we have a c ladies ladies ladies and gentlemen ladies and gentlemen we have
+1:54:48
+a
+1:55:02
+they're going to kill me as when they publish this on YouTube because this anyway anyway so cashable sorry uh there
+1:55:09
+will be a lot of awkward silence in the recording but it's for your fun cashable of contact
+1:55:15
+email this problem a friend of mine wait wait I'm looking in the wrong place my bad my bad my bad I'm looking in the
+1:55:21
+blocking application here it's copy pasted from there Friday this Friday a
+1:55:27
+friend of mine in in in in Spain with which I coach for a while had this issue
+1:55:32
+and we PA the bugget Friday at 6: pm. my time I we were debugging this my wife is
+1:55:37
+going was like what are you doing your Workshop is done yes but I have this Edo to help
+1:55:43
+please cashable you know what does cashable do annotation in Spring it
+1:55:49
+wraps a proxy it wraps a proxy over now what happens if you call the same method
+1:55:55
+with the same arguments twice the same the proxy let's let's draw this I I
+1:56:02
+like drawing a lot as you can see the the first call that goes through to the meod first encounters the proxy which
+1:56:08
+sits in front of that meta the caching proxy the caching proxy first time sees you don't have anything in cach allows
+1:56:14
+you to go through you do this Gung Fu here you return out the second time you
+1:56:19
+call this method you're going to hit the proxy and the pro say hey hey hey are you coming with the same M ID yes I do
+1:56:26
+then you don't need to go inside I can give you the value returned the first time to you also you see my point it
+1:56:34
+gives you the same value fun easy magic can
+1:56:40
+[Music] magic uh I want to still to to say one
+1:56:47
+thing that um got us into into a headache a lot we
+1:56:53
+looked for this in the log let me let me clean the log for the
+1:56:58
+reactive application run the tests again and then go here and see how many
+1:57:04
+times do I see the retrieving email for author in the log of my application
+1:57:13
+once this method this log is printed a single time with my with my friend we were like
+1:57:20
+ah so the cash Works yes it works but then why does the pest the test
+1:57:27
+fail it didn't work wait wait wait wait wait wait I have to tell you a bad news here on this on that list let let's make
+1:57:33
+the list folks um um can I visual just a second please um let's put in the
+1:57:43
+list here thank you new and say um when
+1:57:49
+us reactive I wish I
+1:57:55
+had more than that fair
+1:58:00
+logs uh and then I say variables if
+1:58:07
+for uh for four um what say Throw
+1:58:13
+exceptions throw and and uh and catch all right I think they there's one more
+1:58:19
+but let's see in my code what this leads to this log is lying to me that's the
+1:58:26
+that log is lying to me what does that log tell me trying to tell me that I'm doing a network call right
+1:58:34
+wrong when that log is printed nothing happens when will the network call
+1:58:41
+really happen tell me when what when you
+1:58:47
+subscribe when you call method returning you a mono nothing happens nothing no
+1:58:53
+networ call nothing happens unlik when you unlike the case when you use a
+1:58:58
+completable future a completable future fires up directly it's safer than mono
+1:59:04
+right and I know a CTO that has banned reactive in their in their codebase he
+1:59:09
+said okay you want to use web client go ahead but then you do two future and you're back on
+1:59:15
+safety you see my point competible future you're back on safety that's that's a fair point you want a
+1:59:20
+synchronous processing orchestrating some stuff but you don't want to enter this lovely world we are describing here
+1:59:27
+good so what I'm trying to do here is um this log info is misplaced here is lying
+1:59:34
+to the reader this is not when the fire the call is actually submitted but how
+1:59:40
+do I where do I put that log in a
+1:59:48
+hook remember those signals that you see the first thing when you when you wake up in the in the morning on on on the
+1:59:54
+ceiling you have this printed when you like you lie in bed you look at the signals right so what what do I hook on
+2:00:02
+the Subscribe this this this signal when I'm asking for data give me that's when the
+2:00:10
+request really fires and the connection is established on the network so do
+2:00:15
+unsubscribe it gives you some some thing you don't need and then you put this this is when the request Fires for real
+2:00:23
+and tell me next um uh how would I log after the call is
+2:00:30
+completed oh I know don't tell me wait wait wait wait wait wait don't tell me don't tell me I'm going to I'm going to fix this I'm going to fix this I'm gonna
+2:00:37
+I'm gonna I'm gonna oh yeah
+2:00:44
+after good luck debugging this can you imagine the pain the madness where what what
+2:00:50
+Friday 6 p.m. I was leaving laca here with my friend good and then do on
+2:00:58
+next is what you want to hook on to or maybe do on completion but the point do on ter the point is to finish you know
+2:01:05
+do one next uh with not fire in case you have an an exception an error signal do
+2:01:10
+one terminate will fire you can read the Java do but let's for fun do one next and then the element the actual email
+2:01:17
+that comes in and I'm going to log in for and I'm going to say got the email
+2:01:23
+and you're going to look at the log time stamps do have you ever looked at the log time stamps to see how much it C took like
+2:01:32
+old man's debugging performance let's see flux uh to be safe
+2:01:38
+I should have run it again let's run it again I'm going to clean the log fire it again good and now look in the side log
+2:01:44
+to see how many times does this occur
+2:01:52
+[Music] alarm because now I'm logging in the
+2:01:58
+right place right because now I'm really logging in the right place and you can see between these
+2:02:03
+two 100 Mill second beautiful and also you can find
+2:02:08
+something more dramatic here we are landing on a different thread when you come back you
+2:02:14
+request you request the data on one thread this you get back the data on a
+2:02:20
+different thread isn't that lovely every time yeah juggling with threads fire fire get subscribed right
+2:02:27
+it's it's OB it's normal because there's no thread waiting for the for the call to complete you just fire and leave all
+2:02:33
+right and in the background stuff keeps working done so this is um got response
+2:02:39
+logs okay uh how to fix the bug the performance
+2:02:46
+issue I have cash what cash
+2:02:53
+what maybe there's some reactive cach you've met the reactive cash
+2:02:59
+today what cash the mono before returning it exactly this I'm going to cash a cash mono I'm going to cach a
+2:03:07
+cash mono I'm going to say that three more times I'm going to
+2:03:12
+cash a cash mono this cash is going to contain a
+2:03:18
+mono is cached itself so whoever comes and subscribes again is not going to fire more Network
+2:03:23
+upwards it's going to serve the same response cached inside oh my God this is so weird right
+2:03:33
+method calls actually I can't put it there but the anyway very weird so cash of
+2:03:42
+cash all good all good now is the time to be honest with you
+2:03:47
+folks if if your game with right code like this if you were in the reactive
+2:03:53
+programming world just to optimize performance just to be more scalable to
+2:03:58
+be able to take hundreds of thousands of requests in parallel historically that was not
+2:04:04
+possible until Java 21 in Java in Java the thread model bound a Java thread to an operating system thread that weighted
+2:04:11
+half a megabyte of Stack that is a terrible waste of resources to fire Network and weight blocked in a thread
+2:04:17
+virtual thread changed that if what you had to do by everything we've seen
+2:04:23
+today right this flux is not really supposed to stream a lot of responses
+2:04:29
+from the database I don't have that many um I you you will find yourself just
+2:04:35
+returning list U mon in In Here Also how many posts do I have this find all is
+2:04:41
+indeed is able to stream gigabytes but is that what you want do you want to push one gigabyte of of of post over the
+2:04:49
+network to the browser what would Chrome say hey one gab of Json
+2:04:55
+super depending on on who's on the other side it could be this
+2:05:00
+so in theory reactive here uh would uh allow you to send Millions okay billions
+2:05:11
+of elements over the network over HTTP to another system not browsers huh probably not browsers um
+2:05:19
+but um um it's not something we want to do perhaps in here I don't think we want
+2:05:24
+to do that right probably we want to page something get all author how many authors do you think I have get post
+2:05:31
+details that's a mono create post that's a mono create common that's a mono I'm
+2:05:36
+not just returning a single thing asynchronously yes we are in this game here just to optimize performance and be
+2:05:42
+able to take a lot of load no no use case until here really deserves reactive
+2:05:48
+programming all right but you will you can encounter
+2:05:53
+any of these cases when you are really playing with look use case number
+2:05:59
+six last use case to migrate and that's that gets much closer to reality in this
+2:06:06
+case I have this um post likes we have a list of post ID to the number of likes
+2:06:13
+it got good when I go to get mapping post ID likes I can see how many
+2:06:19
+elements got I mean like the post number per post ID now see here that I'm using
+2:06:26
+the spring functional message listener I'm publishing a beIN of a consumer of like event and this function has in the
+2:06:34
+property file is bound to a rabbit queue called
+2:06:40
+likes not sure if you are familiar with this is a fancy way of listening to cues with spring Cloud stream right only like
+2:06:47
+event in zero the first parameter of this function the like event in here comes from the queue called likes so
+2:06:54
+this B binds to Rabbit and listens to to messages on that que this chunk of code over here now every time I receive a
+2:07:01
+like event I take the post take the likes and store them into my map it's
+2:07:07
+like a sort of a cash made back home here in the basement right I remembering
+2:07:13
+all the events about the likes I got okay so if I restart the application
+2:07:19
+right now you're going to see The Listener receiving I hope receiving a event a lot of events in here if I want
+2:07:26
+to see the the likes for any given event I can go to post post ID likes let's give it a try Chrome wake
+2:07:33
+up all right so Local Host 880 SL poost SL1 SL likes it's very no uh let's try
+2:07:42
+for two hm what am I doing wrong did I restart this let's I think I did get
+2:07:49
+post likes post likes get your default post ID good and my events that are coming they come for post 2 four five so
+2:07:57
+that should have worked uh the only problem I'm targeting the the blocking application not the new one and the
+2:08:02
+blocking doesn't receive messages so 881 as you refresh the page you're going to see um a larger and larger number of
+2:08:09
+likes we all want that more likes ah likes right and you keep refreshing to
+2:08:15
+see the new value but then you know when you have in when you when you are in Twitter oh my
+2:08:20
+bad X when you are in I and you open
+2:08:26
+a don't say it don't say okay when you
+2:08:32
+when you are uh in the when you open a post and you the heart uh or the like or
+2:08:38
+the heart um you want to use you want a user effect you want to improve the user
+2:08:43
+experience can you imagine how glad the users will be when they will see the likes Rising like this
+2:08:50
+lowering all right so I want this Behavior how can I do that in my browser
+2:08:56
+I need to push from the server to the browser the new value every time it comes o can I do that of course
+2:09:03
+introducing event stream ever heard of web of
+2:09:09
+websocket rest in peace I can't see that um look uh the
+2:09:15
+problem that web sockets were trying to solve is a way way to push for the server to push data to the browser right
+2:09:21
+that's one key goal of web sockets this has the do does the same thing what ises this do is a special content type that
+2:09:28
+if the server returns to the browser the browser enters a persistent state of connection with the server and keeps
+2:09:34
+waiting for the for data frames for for for for traffic on the on the TCP IP
+2:09:40
+connection so it effectively opens the door to push stuff from the server to the to the browser right all the
+2:09:45
+browsers know this already now what I can do here to to start with something simple I can do a flux do um interval
+2:09:52
+and emit every second one uh um do a I can just return
+2:09:59
+it like yeah dot return like this there um the only thing is that this is a long
+2:10:06
+um okay just to to see something on the screen when the browser will connect to this you're going to see um um live data
+2:10:15
+do you see the loading still
+2:10:20
+loading and the elements keep coming this is what can enable me to serve to
+2:10:25
+send data from server to browser without any websockets Kung for just with HTTP connection very fun many teams are
+2:10:32
+choosing that over websockets Webers are tricky with with security are so sort of
+2:10:37
+weak you can just maintain a connection to the server and then fire get and post request if you want to send something
+2:10:44
+from the browser to the server like in the old days you don't need to change the Paradigm to that H server push if
+2:10:49
+you want and these are called server send events SS if you Google them good and now comes the the requirement I want
+2:10:56
+to push the live likes for the Post number whatever you want to the browser
+2:11:01
+how can I do that H well they come in as synchronously from rabbit over here I
+2:11:06
+want to take them from there and publish them in the Brower can I do that let's
+2:11:13
+see this is a real scenario people ask me three or four ask me when should I ever should I where should I really use
+2:11:20
+reactive programming when you want to orchestrate signals that come to you asynchronously and this is a signal like
+2:11:26
+event the first thing to change here is to tell spring that you want to consume these events in a reactive way I can
+2:11:33
+just tell spring you know what give me a flux please what I can give you a flux and then on the flux we're going to do
+2:11:39
+something that we never did before subscribe but you you said we never
+2:11:45
+subscribe I know I lied to you I mean I li you are now prepared to tell
+2:11:52
+the truth we do subscribe if you uh uh if you listen to an infinite stream this
+2:12:00
+is an infinite stream rabbit will never keep quiet we're going to keep to keep H hitting you or if you want a more
+2:12:06
+steroid version a Kafka it's going to keep hitting you right so one thing I
+2:12:12
+don't like subscribe like that usually the tradition is to put a do on next and
+2:12:19
+then end with the Subscribe tradition say it I don't know okay um I want to comment out the log I
+2:12:27
+won't need that anymore and that would collapse me into a single line perfect and then let's see how can we do this
+2:12:34
+how can we in this case return to the browser something that um um um how can
+2:12:40
+we return to the browser something that will keep updating in the in the interface the thing that we are missing
+2:12:47
+right now is the the concept of sync this
+2:12:54
+sync is a u it's a sort of a of an inmemory event bus if you want in a
+2:13:02
+reactive version a reactive version uh that would emit to me the the integer
+2:13:08
+the number of actually let's emit the whole event like event so what's going to happen I'm going to listen to Rabbit
+2:13:15
+and every time this rabbit is receiving a message I'm going to publish on this sync this says event sync equals and I'm
+2:13:24
+going to say syns dot it's I'm going to fire multiple information through that
+2:13:29
+multiple and I'm going want to multicast them to all interested parties and then
+2:13:36
+and then and then oo what does this
+2:13:46
+Buton welome reactive what if the rabbit is so fast that you can't push to browsers okay doesn't really make sense
+2:13:53
+but I could imagine a slow connection the guy is entering a tunnel and the
+2:13:59
+browser is unable to yeah the server can't push to the client because this connection is down right what will then
+2:14:05
+happen do you want me to buffer your data until you get out of the tunnel or do you want me to drop them and so on
+2:14:12
+and so on and so on it's about the publisher exceeding the rate in which the downstream consumer subscriber can
+2:14:18
+can process the data I'm going to do direct best effort here which means that if you are the out I'm not going to
+2:14:24
+remember any any any messages for you if if you are more familiar with message cues that means durable
+2:14:31
+subscription durable subscription durable subscription if that makes any sense good event syc what do I do next
+2:14:38
+well I want in when the flux hits when a new event comes in do
+2:14:45
+onx I want that event to do event sync do try emit next of
+2:14:54
+event we are getting close to very dangerous situations in here for the for
+2:15:00
+for for instance it's a very creepy very very complex problem what happens in case there is an error exception here or
+2:15:07
+here we're going to go there in a second but exceptions in infinite streams are a
+2:15:14
+no no are very dangerous they are going to drop the stream and disconnect you from rabbit we're going to get there
+2:15:21
+slowly for now any event coming from this flux I'm going to try to emit using this broadcaster that is multicasting to
+2:15:28
+everyone interested right what would I do here now I'm curious if I will write the
+2:15:34
+first line uh it's the event sync uh sorry as
+2:15:40
+flux what would I do next I will get all the El all the
+2:15:48
+events received over rabbit now I'm broad I'm receiving them for my HTTP
+2:15:54
+request what next remember the requirement I want to push the likes live to browser um for
+2:16:03
+that particular post ID what what's inside the like
+2:16:08
+event I need to filter exactly I need to filter to see that the post ID in the event matches the post ID on my on my
+2:16:16
+request make sense I'm interested in only my likes so filter dot filter and given the event
+2:16:25
+please make sure that the event post ID equals equals post ID because it's
+2:16:30
+primitive what I got up until here it's still a flux of Live Events of like
+2:16:35
+events what next I need to get the integer out of them the number of likes
+2:16:40
+out of them that's easy that's a map it's a map because it's in memory transformation I don't do Network I can do map so given the event
+2:16:48
+Arrow event dot likes okay let's use the methods
+2:16:54
+respectively good and of course for that
+2:17:00
+good wow so what would that do again is going to filter from those many events
+2:17:06
+those that I need and they're going to push me to the browser really can you can you do that let's see
+2:17:12
+refresh oh my God and the the browser is keep keep
+2:17:18
+floating right so that can allow you to push
+2:17:23
+notification let's some see some examples your job is done your cake is done your import is done here's your new
+2:17:30
+geolocation on the map here's where gloo take away food panda is coming to you on
+2:17:36
+the bicycle my God on the way here on the on the on the walkway on the like
+2:17:42
+what hundreds of bicycles I I couldn't I took my own lime to get here because cuz
+2:17:48
+I couldn't just walk everyone was riding a B I should I I had to ride something so but hundreds and thousands of I love
+2:17:54
+it so where where is your your Courier approaching you how do you display that in an application Live refresh of data
+2:18:02
+right chat uh messages hey I'm here I'm your I'm your dedicated chat GPT uh
+2:18:08
+support guy tell me what's wrong right that those chat messages those um
+2:18:15
+communication with the browser be directional event coming from rabbit they are suitable for this kind of of
+2:18:21
+you can't do this with virtual threads all du respect you can't right good so uh all right all right
+2:18:29
+well what next H we have an event think broadcasting to all the interested
+2:18:36
+parties the events came coming from this from this uh flux of messages in
+2:18:44
+rabbit what happens if a message here blows up or actually I have another
+2:18:51
+to-do before that I'm going to show you the next to-do and this that's a very common use
+2:18:58
+case um um reactive programming is used in industry to do enrichment of data on one
+2:19:06
+side you get some response from somewhere I don't know for each element you bring more
+2:19:12
+data from radi from other things from your Cassandra you package the new response and you send it to others again
+2:19:19
+signals coming in you orchestrating things and then you send to others but let's see here the the request every
+2:19:25
+second why every second because the number of of of events I receive are it's very very high I receive one like
+2:19:32
+per per millisecond you can see I don't want to flood it's too much too too much
+2:19:39
+pressure on me and and that's therefore I say every second every second emit the
+2:19:44
+titles of recently liked posts what do you mean the signals were going to come
+2:19:52
+in every second get everything that came in put in a list and emit the list next
+2:20:00
+second the same you see what I'm doing I'm doing sampling basically hey what is
+2:20:06
+that or gra packaging them together and reaching them somehow and sending
+2:20:12
+further on another rabbit queue right so let's try to do that
+2:20:18
+uh well the first thing first how can I get the title of a post I need to to
+2:20:23
+fire up to outside um um messages of this type let's first construct messages
+2:20:29
+of that type okay I'm just going to commit these first ones and say live push data in
+2:20:36
+browsers uh we we say bro right always bro good now um how do I get the title
+2:20:45
+of a post let's write
+2:20:50
+here what would I do I need I have an incoming flux of
+2:20:57
+messages from rabbit on the Queue called like events likes for every incoming
+2:21:04
+message I need to do what let's brainstorm what should I do here somewhere I need inside the event I only
+2:21:13
+have the post ID and the number of likes they don't know the Ty
+2:21:18
+I know the title I need to flat map but you said
+2:21:23
+directly flat map knowing that I'm going to hit Network to bring the title in I'm
+2:21:29
+going to flat map and I'm going to say for each event I need to hit my repository for
+2:21:36
+posts public final post repository and then this post
+2:21:43
+repository do find by ID make sense where I'm going I'm going
+2:21:49
+to find by ID for each event. post ID what I get back is the flux of
+2:21:56
+posts what next I need to to push out only the
+2:22:05
+titles not the whole post the next operator to use here is
+2:22:10
+what it's a map it's an inmemory transformation getting the title out of
+2:22:15
+the of the uh post now I have a flux of titles what next you would know this one
+2:22:21
+the next one but yes say it again buffer buffer
+2:22:28
+exactly this buffer now let's take a moment let's spend a moment to look at
+2:22:34
+this uh I would buffer and let's first put the actual code and then look at the
+2:22:40
+picture the beautiful picture I want a buffer of second one
+2:22:46
+buffer haha now how do you read this madness once upon a time there was a
+2:22:53
+subscribe Upstream asking give me everything okay then from Upstream
+2:22:58
+started pouring elements pouring it's pouring man I it's pouring elements when elements come in buffer operator
+2:23:07
+measures time and in a given time window when what elements came in they are packaged together in a list you see and
+2:23:13
+emitted as a single element in the flux below next elements that come in they
+2:23:18
+get in the second list and so on and so on it buffers how much work would you have to write in imperative programming
+2:23:24
+to do that I'm going to see you using a synchronous map blocking hardcore
+2:23:32
+synchronized and then deadlock much more easy much easier to
+2:23:37
+do it with this of course and that's one thing in which reactive programming really really really shines another use
+2:23:43
+case in the same regard I've seen one another client that they had to use some Google API I think the Plus
+2:23:50
+Code API if I'm not mistaken and that Google API was was was rate limited
+2:23:55
+didn't allow you to fire more than 100 request per minute or something or per second and what they chose to do to
+2:24:02
+serve many many many clients they chose to package the requests coming from their clients into a bulk of many IDs
+2:24:11
+many Plus codes sent the bulk to Google that's what that counted as a single
+2:24:16
+call they they allow you to do 100 requests per minute each of the request maximum 100 plus codes done you know
+2:24:25
+they multiplexed they multiplexed the client request they put them on hold hold
+2:24:31
+meaning mono thingy which syncs fired the all the buffer all all the requests
+2:24:37
+through the Google got back the response and then linked every response with a waiting client and and send their very
+2:24:45
+fun they cut down costs they only reactive programming can do this
+2:24:50
+elegantly nice a buffer that's a flux of list of strings wow and just to see what
+2:24:57
+I'm what I'm what I'm doing next I'm going to do do on next and I'm going to say here given the element oh no I have
+2:25:03
+to create the liked post that's very easy I'm going to do a map map uh liked post liked posts
+2:25:13
+new right good and then I'm going to say the message that I'm that I'm constructed let me see it log info
+2:25:21
+sending but I have to still to send the message how would I send the message Sending
+2:25:29
+message let's see how we we we we go about it let's first see what's printed
+2:25:34
+in the in the log after I restart uh I want to see every what
+2:25:40
+every second a me um an um hey what is this sending liked posts how cool is
+2:25:47
+that sending liked posts sending liked you see there is different different content because it's a bit of Randomness
+2:25:53
+there to makes things more fun okay so once I emit like three titles this I
+2:25:58
+emit four titles okay okay okay okay
+2:26:05
+interesting but how do I publish the message to the next queue well there are two solutions over here you can do do on
+2:26:13
+next and then using a blocking way uh send over
+2:26:19
+rabbit but if you do that you're you blocking the thread over here might imped you from drawing from the incoming
+2:26:26
+queue you might you are again broking a thread from reactor what which what what you should should not do the other
+2:26:33
+solution is to use the re radioactive rabbit to do non-blocking sending right and the third solution is to use spring
+2:26:39
+Cloud stream now this on like event thingy I show I told you about it's more
+2:26:44
+to it you see in Spring if you you want to send another response out as a
+2:26:50
+consequence of the incoming flux you can make your b i I bet some of you until
+2:26:56
+today weren't even aware you can define a b of type consumer and now for extra
+2:27:02
+fun I'm going to turn it into a function for classic what the heck is a f a function that based on this
+2:27:09
+event is going to publish another flux is going to return
+2:27:15
+another Flux Of oh my God liked posts and I don't subscribe myself I let
+2:27:22
+spring do it so input Q processed as a flux with reactive
+2:27:30
+programming kung fu kung fu produce the new message to send
+2:27:37
+out on this flux which maps to this Q outbound queue sending to others right
+2:27:44
+this is very common for for in reaching cka topics like you have some events you en them send them further and so on and
+2:27:51
+so on they have their own abstraction called K stream for that using adding
+2:27:56
+more stuff to but still reactive thinking reactive programming in in the sense wow so okay of course you can
+2:28:04
+actually publish sometimes to two Flexes in which case you have a function three or so on you have spring Cloud stream
+2:28:10
+obstructions that allow it to play in interactive way with with with with messages on qes okay okay but we have a
+2:28:17
+performance issue what performance that's the only thing I had to say I mean with this madness
+2:28:24
+performance what performance I'm doing something not very
+2:28:32
+efficiently folks look at the output is this what you want to
+2:28:38
+see again what what's the game in here I am receiving some uh events from that
+2:28:45
+the different posts are are like every time I receive an event I fire in
+2:28:50
+this case four queries why four because there are one two three four titles in
+2:28:57
+the end one two three four what is the most damaging performance anti
+2:29:03
+pattern today it's too much to ask we don't know
+2:29:10
+each other that well to ask this question but uh one key mistake is going
+2:29:16
+is paying Network in a loop why am I doing where post equal one
+2:29:25
+where where post equal where post equal what should I use instead instead of the equal operator in
+2:29:34
+op in and the angels the [Music]
+2:29:43
+in what's the point there with one single Network around round trip I retrieve everything I don't fire fire
+2:29:49
+fire fire fire why am I paying Network it's like 8 milliseconds per round trip plus the don't you care about your
+2:29:55
+postgress I'm like well relax gather everything send
+2:30:02
+the bul retrieve the bul how can I do that well in principle in conceptually
+2:30:08
+how would I do that after buffer you have to move the flat map here after the buffer to have
+2:30:15
+the list of ID is gathered ahuh so let's do other way
+2:30:20
+let's move the buffer first so what what does it look like
+2:30:26
+it's a list of like event I don't want to to the like events I want just to map the map the post the post the post ID
+2:30:36
+yes thank you give me the post IDs buffer them in a list of Longs andit me a list of long every second and then
+2:30:42
+what would I do with the post IDs
+2:30:51
+find all by ID all right data in transit buffer
+2:30:59
+together once I have a page fire it up get everything from the database and of course four
+2:31:06
+dots emotion always always pardon wrong
+2:31:11
+effect and then post title wait wait wait I have a flux of post I have a
+2:31:16
+problem now maybe you don't see it yet uh let me
+2:31:25
+let me try to fix it in the only way I can fire it up again and show you the
+2:31:30
+the log uh the effect you see the find all by ID this one returned me a flux so
+2:31:38
+what if from a flux you return one more flux the fluxes are joined
+2:31:45
+together okay that's probably it's too much for this time of the day but the the thing
+2:31:51
+is find all by ID fires every element it retrieves from the database one at a
+2:31:58
+turn what you get at the end is no longer a flux of buffers is a flux of
+2:32:03
+bare metal posts that's not what I want because of that I'm going to take it
+2:32:09
+back to a Lambda and I don't want to return a flux because the moment I return a flux the out the the rounding flux is
+2:32:17
+going to take each of my flux in the page and put them one after the other in the resulting that's not what I want
+2:32:24
+what should I write it where where the where the cursor
+2:32:32
+is I need not to retrieve a to send out a flux of posts but a
+2:32:41
+mono over list it's a mono of a list so basically
+2:32:49
+I'm returning list by list I'm not returning 1 2 3 4 5 6 seven and then it
+2:32:55
+joins the results I'm returning here the list all at once again the the
+2:33:00
+diagram these are the posts coming from the from the fine with the in operator one two three four posts these posts are
+2:33:08
+all bundled together in a single list which is emitted further as a whole not
+2:33:13
+Post Independent okay this particular one was a bit tricky I I know map
+2:33:20
+title like this get the title and only the titles buffer together them right
+2:33:25
+and then in the end here do a map and do liked posts new or
+2:33:34
+maybe if you want the Lambda first the titles all right okay efficiency
+2:33:40
+efficiency so data in transit you buffer retrieve buffers by buffers
+2:33:46
+map the buffers and then return a message on the outgoing flux which are
+2:33:52
+published on this Q back in rabbit what we see here is Titus and you see the in
+2:33:58
+operator like we should okay that was fun so and the last
+2:34:05
+I mean like flux in flux out hell
+2:34:12
+between I know this is Criminal I know it takes three to six months to really be comfortable with this kind of
+2:34:18
+Technology they working weekly or at least it's really really T tricky the
+2:34:24
+last point I want to make with you today is what happens in case of an error what do you mean error I mean
+2:34:30
+errors happen let's let's let's see what happens if an event coming in does not
+2:34:35
+bring in the uh the proper the lik post over here let me see the flag of like
+2:34:43
+event this let's let's pretend this one brings in Long like rapper type and
+2:34:49
+rapper types are bad for your health because they can tolerate null so what happens then if the sender um sending me
+2:34:57
+data here uh fires up one day A N what happens if there is a null coming
+2:35:06
+in in the Json on the message so what I'm trying to say is that right now over rabbit there will be a like event as a
+2:35:13
+Json saying post ID null what's going to happen next when I try
+2:35:19
+to let's see let's see there is a dark secret here with the put if I'm trying to put and the key is
+2:35:28
+null let's see let's double check if I'm right I believe hashmap does not tolerate n keys if you know for sure uh
+2:35:36
+help me out here let's see this come on put big all right and uh I want to go to
+2:35:44
+the where is the put here put okay to my knowledge but what the heck of a what is
+2:35:52
+this did the internet just fell down or what do you still have internet anyway
+2:35:57
+my knowledge this putut fails if you're trying to put a n key in a hashmap but let's find out
+2:36:04
+together every second there should be a message sent out right where is the
+2:36:12
+message in other words where is this sending let me let me re restart the applic
+2:36:18
+clean up is any sending space is any
+2:36:24
+message sent at all anymore no what just happened I killed my infinite
+2:36:32
+flux Let's uh let me show you this we're going to restart the application and
+2:36:37
+we're going to see what happens with the uh with the first message it goes in there is a null pointer exception
+2:36:44
+over here fail to invoke fun function la la la because somewhere there at line 38
+2:36:49
+what what is line 38 line 38 put through exceptions because you can't put a null
+2:36:56
+key inside a hashmap the result here comes the the horror part the result is
+2:37:03
+an error signal coming out of the do or next method the moment the error signal
+2:37:11
+hits the the backbone infinite stream at that moment two things happen the error
+2:37:16
+stream starts Pro the error signal starts propagating downwards as you expect but at the same time there is a
+2:37:22
+hidden cancellation called signal going upwards to Rabbit saying rabbit I'm done
+2:37:29
+I'm dead I don't need your messages anymore closing the connection to Rabbit
+2:37:35
+so the the bottom line to take it to make it short you are not allowed to have any errors hitting the backbone of
+2:37:42
+this and if that happens you need to use a magic on error continue
+2:37:48
+continue which I would allow you invite you to discover what it does under the hood it has to do with reactor context
+2:37:55
+is a sort of a catch all it's a sort of an aspect if you want around every of these operators it will wrap the stuff
+2:38:02
+you're saying over here and the the parameters that you are given is the exception that occurred and the element
+2:38:08
+anywhere above that causes an error anywhere to occur and I can just say
+2:38:15
+here log do error safely no pretend nothing
+2:38:21
+happen to not disconnect from rabbit and I I I will I will I will I will add here
+2:38:28
+to the log the exceptions and the element all
+2:38:35
+right don't you wait for Java 24 my friends 20 2
+2:38:42
+25 you know right this is going to work to two two years from now uh interpolation string inter uh
+2:38:50
+string interpolation I can't wait so I waited two decades for this anyway so in
+2:38:55
+in the meantime plus equals plus plus okay or mustache and stuff but yeah let's see this would actually ignore
+2:39:02
+some of the messages right some of the messages putting let's just put here get
+2:39:07
+message and let's see what happens right now when I restart and look at the log of my application you would see some
+2:39:14
+messages bringing in errors blowing up pretend nothing happened you see but you
+2:39:20
+would still see sending so you survived the error you captured the error handled
+2:39:27
+it somehow and you continue to consume from the infinite stream this only makes sense in face of infinite streams it's
+2:39:34
+like a catch wrapping everything above it's wild it takes some time to
+2:39:39
+grasp this but on error continue five more minutes
+2:39:46
+and I'm afraid my likes will decrease if I push harder so let's see the summary I it's
+2:39:53
+enough it's enough I walked through to some of the biggest dramas in reactive programming this was not an
+2:40:02
+introduction what have we learned let's debate a bit a method calling Network must return a
+2:40:11
+publisher um um um because and and whenever you hit the
+2:40:17
+network for the network call to happen you need to subscribe so what will happen everywhere where the network call
+2:40:24
+is happening that method is going to Bubble you up a mono or a publisher and you're going to Bubble it up until you
+2:40:29
+reach it reaches spring in a method returning a publisher right so if you if you declare
+2:40:37
+to return a mono or a publisher you are not allowed to block threads in any way and not even throw instead of throw
+2:40:42
+remember we are going to return an error amount a mono error for example and if
+2:40:47
+you want to block I we not we did not talk about this today but the only valid way to do that is with this idiom from
+2:40:54
+cable blocking code subscribe on bounded elastic right so you can still use H I have groups company client that are
+2:41:02
+using still hibernate with reactive programming I wonder what's the the point is they are wrapping hibernate
+2:41:07
+calls in this blocking of from colable subscribed on um I don't say it's a good
+2:41:14
+thing it's doable or if you have some library that blocks inside doing some sort of file access I don't
+2:41:21
+know every publisher must be subscribed if you don't subscribe it nothing
+2:41:26
+happens and be careful to subscribe it once remember when we fired the select twice don't subscri or three times it
+2:41:33
+was three times avoid keeping publisher instances in variables I I I told you we
+2:41:40
+chain we chain we chain one next to the other the idea came from you in the break why can't we just do a single flat
+2:41:47
+map and then in that Lambda use the post it was the case multiple times what's
+2:41:53
+happening with animation anyway mind the signals in the marble diagrams be careful what do your operator behave
+2:41:59
+when you do an empty when you when they receive an empty uh mono from above mind what happens if when they cancel no one
+2:42:06
+says about very few operators talk about cancellation the zip one we we saw we saw today and mind the Subscribe signals
+2:42:14
+the Subscribe arrows that some diagrams don't display the request metadata is now
+2:42:20
+propagated using reactor context instead of thread local which is security
+2:42:25
+context holder flute Trace ID transaction these are all moving in reactor context uh so that's why you
+2:42:32
+don't want to do block or subscribe to propagate it Upstream return your Publishers to Spring if you can if you
+2:42:38
+are in a web controller you know control it just return to Spring and spring handles everything spring passes the the
+2:42:43
+reactor context managers cancel and subscribes to your stuff avoid doing subscribe and block because that would
+2:42:50
+not propagate those information except for startup blocking message to listeners and
+2:42:55
+timers it's a tricky thing here if you are listening to Kafka and you don't
+2:43:00
+block The kaska Listener in a imperative way kaska is going to ship you more messages flooding you basically so you
+2:43:07
+might want to block that thread of the message Q listener to tell Kafka back up
+2:43:13
+relax I'm not done don't push me more messages we need to be also with the
+2:43:19
+group with the with your team you should be super experienced with functional programming you should be should be no
+2:43:25
+mystery about what functional programming is and how should how to use it right learn The Operators the single was
+2:43:32
+a very good operator okay avoid excessive Lambda in Lambda in Lambda take it baby steps try to do initially
+2:43:39
+web block web client block and then go uh more than that only only for those
+2:43:46
+hot flows if you have some flows that are really Under Pressure Embrace reactive chains on those flows only
+2:43:53
+right and if you're playing with infinite flux beware of constellation all right um virtual
+2:44:01
+threads but you know what I'm I'm going to invite you to look at what the conclusion that venad had in
+2:44:07
+that room so I'm not going to compare vir CH video active today because it's already in progress right now he said
+2:44:12
+I'm going to list here below some some use cases where reactive programming is still King when you want to um handle a
+2:44:20
+sync streams of events of signals coming from sensors from browsers from message cues if you want to have B directional
+2:44:27
+server side server browser communication if you want to stream a lot of data over HTTP or some RPC to some to some of your
+2:44:35
+clients and allow them to back pressure you to throttle to flow control you and
+2:44:41
+since Java 21 is no longer suit don't go reactive just to be able to take more
+2:44:47
+load uh with less resources because that's achievable for free with virtual
+2:44:52
+threats one more warning from the reactor team do not mix virtual threads
+2:44:58
+with reactive programming it's tempting but don't because everyone will just blow up with it's very hard to grasp
+2:45:05
+both Concepts at once virtual threads have their own thing with structure concurrency with scoped variables and
+2:45:11
+stuff reactive programming has its own Madness with cancellation signals reactor context and so don't try to do
+2:45:17
+both choose one if your use case is on this list perhaps reactive is the way
+2:45:24
+right so if if you are using retive right now I would invite you to take this stuff do it with your team together
+2:45:31
+make all the test green and explore different ways there are multiple other ways to write those those flows than
+2:45:36
+this and with that I thank you all for your attention and I'm will still be around if you want to chat about
+2:45:43
+anything thanks a lot for keeping up with me for staying with me for that such a hard topic and yeah we have a
+2:45:50
+great conference tomorrow and the day after [Applause]
+2:46:05
+good

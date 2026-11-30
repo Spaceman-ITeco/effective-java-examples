@@ -3,7 +3,7 @@ package org.effectivejava.examples.chapter08.item48;
 
 import java.math.BigDecimal;
 
-public class Arithmetic {
+public class Arithmetic extends Throwable {
 	public static void main(String[] args) {
 		System.out.println(1.03 - .42);
 		System.out.println();
